@@ -10,7 +10,8 @@ Keep tools in the central checkout, and keep project state in its own repository
 
 **Use this when:**
 - setting up a new machine or onboarding a project
-- verifying an existing setup or rolling out a Factory update
+- verifying an existing setup after it changes
+- changing the Factory itself
 - deciding what belongs in the central Factory repository
 
 **Don't use this for:**
@@ -30,12 +31,15 @@ Keep tools in the central checkout, and keep project state in its own repository
 
 Start from a new machine and a standalone clone of the `factory` repository.
 
-1. Confirm Git, authenticated GitHub CLI, Herdr, Claude Code, uv and Bash are
-   available where the FM and workers will run. The owner handles any required
-   installation, accounts, and permission changes.
-2. The FM sets `FACTORY_ROOT` to the absolute root of the trusted Factory
-   checkout by adding the export to `~/.zshrc`. For example, for a clone in the
-   home workspace:
+1. Confirm Git, authenticated GitHub CLI, Herdr, Claude Code, uv, Python 3.15
+   or newer, and Bash are available where the FM and workers will run. The owner handles any required
+   installation and accounts, and approves each permission change.
+2. Open the Factory Herdr workspace at its checkout. Start one FM there. If an
+   FM already exists, [handoff](factory-os/factory-manager.md#fm-handoff) before
+   starting a replacement.
+3. With the owner's approval, the FM sets `FACTORY_ROOT` to the absolute root of
+   the trusted Factory checkout by adding the export to `~/.zshrc`. For example,
+   for a clone in the home workspace:
 
    ```bash
    export FACTORY_ROOT="$HOME/workspace/factory"
@@ -44,12 +48,10 @@ Start from a new machine and a standalone clone of the `factory` repository.
    Only the FM changes it; any agent may read it with `printenv FACTORY_ROOT`.
    A running shell or session does not pick up the change: open a new Herdr
    tab and confirm `printenv FACTORY_ROOT` prints the checkout there.
-3. Configure the shared layer in [Claude Code settings](.claude/README.md).
-   Keep any Factory-specific additions in the Factory repo's
-   `.claude/settings.json`.
-4. Open the Factory Herdr workspace at its checkout. Start one FM there. If an
-   FM already exists, [handoff](factory-os/factory-manager.md#fm-handoff) before
-   starting a replacement. Run the full Factory verification below.
+4. With the owner's approval, the FM configures the shared layer in
+   [Claude Code settings](.claude/README.md). Keep any Factory-specific
+   additions in the Factory repo's `.claude/settings.json`.
+5. The FM runs the full Factory verification below.
 
 ## Project Initialization
 
@@ -71,7 +73,8 @@ Verification is read-only against existing configuration; report a mismatch
 before repairing it. Test calls should be non-mutating.
 
 - [ ] Confirm the prerequisites, GitHub account access, and the intended
-  Factory checkout and revision.
+  Factory checkout and revision. The main checkout is on `main` and
+  `git status` shows no changes.
 - [ ] Confirm one active FM in the correct Herdr workspace. In the FM session
   and in a new worker tab, confirm `printenv FACTORY_ROOT` prints the same trusted checkout.
 - [ ] Confirm the effective user and repo Claude settings, shared command
@@ -88,9 +91,10 @@ before repairing it. Test calls should be non-mutating.
 ## Project verification
 
 Run the **whole list** whenever this project's workspace, repository, checkout,
-configuration, or Factory setup changes. If a Factory change affects several
-projects, rerun this checklist for each affected project rather than checking
-only the changed field.
+configuration, or Factory installation changes. When the Factory installation
+changes (its checkout path, `FACTORY_ROOT` or the shared settings), rerun this
+checklist for every project rather than checking only the changed field. A
+merged Factory change needs no rerun; see [Factory updates](#factory-updates).
 
 - [ ] Confirm the workspace, checkout and GitHub remote match the intended
   project. Confirm agent tab working directories and worktree assignments.
@@ -107,19 +111,19 @@ only the changed field.
 
 ## Factory updates
 
-Make common changes in the standalone Factory checkout under the owner's
-existing review and publication gates. Do not create project-local copies of
-Factory tools or use project gitlinks as a release mechanism. Keep the
-existing single open Factory PR rule; do not stack unpublished work on an
-open PR that is meant to contain a fixed review scope.
+Make common changes in a worktree of the Factory checkout under the owner's
+existing review and publication gates. Never edit the main Factory checkout:
+the shared allow rules run its scripts without a prompt, so it stays on `main`
+with a clean working tree. Do not create project-local copies of
+Factory tools or use project gitlinks as a release mechanism. Keep at most one
+open Factory PR at a time, across all projects, and do not stack unpublished
+work on an open PR that is meant to contain a fixed review scope.
 
-Before using an update, the FM reads the change and identifies the projects
-it affects. Run the full Factory verification and full Project verification
-for each affected project. Record the revision checked. If a project fails,
-leave its transition pending; do not silently rewrite its settings or apply
-new criteria retroactively to an already-approved work order. When an active
-job still needs the old behavior, finish on a verified compatible revision
-or agree on an explicit transition with the owner before changing its basis.
+Projects run the tools from the Factory checkout, so a merged change is in
+use everywhere at once; there is no separate rollout. Verify a change before
+it lands, during implementation and review: when it touches tools, settings
+or paths, include a run from a project worker tab. Do not apply new criteria
+retroactively to an already-approved work order.
 
 The owner's implementation confirmation still precedes the first review
 commit. Prepare the review, hygiene evidence and push proposal locally.

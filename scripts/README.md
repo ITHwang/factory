@@ -13,8 +13,12 @@ path already resolved. In the commands below, `<FACTORY_ROOT>` stands for that
 absolute path. Never type `$FACTORY_ROOT` in a command: Claude Code cannot check a
 command that contains a variable, so it will not match the allow rules.
 
-Run Python tools with `uv run`. Single-file tools declare dependencies inline
-(PEP 723); a larger tool can own a package and lockfile under its own directory.
+Run Python tools with `uv run`. Single-file tools declare their Python version
+(`requires-python = ">=3.15"`) and dependencies inline (PEP 723); a larger tool
+can own a package and lockfile under its own directory. `uv run` does not run
+Python in isolated mode, so a caller's `PYTHONPATH` stays in effect: a project
+file named like a standard-library module could shadow it. Keep `PYTHONPATH`
+unset when running the shared tools.
 There is no root Python application or shared Python environment. The external
 `git` and `gh` commands still come from the caller's environment.
 Run shared shell scripts with Bash and make it explicit in the shebang.
@@ -31,8 +35,8 @@ uv run <FACTORY_ROOT>/scripts/hygiene.py --base origin/main \
 
 Use the same path from the Factory checkout. Pass the intended
 PR base and use `--tip` if publishing a commit other than `HEAD`. Use
-`--repo` when calling it from outside the repository being checked. CI needs
-the Git history for the full range being pushed. Supply the exact drafted PR
+`--repo` when calling it from outside the repository being checked. The
+repository must hold the Git history for the full range being pushed. Supply the exact drafted PR
 text from the project's ignored output directory.
 
 The script checks the final change and each outgoing commit for common

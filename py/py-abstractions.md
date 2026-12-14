@@ -1,6 +1,6 @@
 # Abstractions in Python: Protocol, ABC, Mixin, and Composition
 
-> Last updated: 2026-05-14
+> Last updated: 2026-12-14
 
 ## TL;DR
 
@@ -14,7 +14,7 @@ How to choose between `Protocol`, `ABC`, mixin, and composition in Python — a 
 **Don't use this for:**
 - Python language tutorial — this doc assumes you know each mechanism syntactically
 - DI container shape → `./dependency-injector.md`
-- specific data-shape choices (`TypedDict` vs `BaseModel`) → `./typed-data-structures.md`
+- specific data-shape choices (`TypedDict` vs `BaseModel`) → `./py-data-structures.md`
 
 ## Table of Contents
 

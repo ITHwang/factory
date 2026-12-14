@@ -6,15 +6,16 @@
 
 Use two layers: `~/.claude/settings.json` for shared rules and each repository's
 `.claude/settings.json` for its additions, including the Factory repository.
-The user layer is configured by the owner during
+The FM configures the user layer with the owner's approval during
 [Factory Initialization](../how-to-use.md#factory-initialization).
 The Factory's [repository settings](settings.json) retain existing protection
 during rollout; they do not grant repository-local permissions for shared tools.
 
-**Use this when:** setting up or verifying either Claude Code settings layer.
+**Use this when:**
+- setting up or verifying either Claude Code settings layer
 
-**Don't use this for:** granting approval to publish or merge; follow
-[owner approvals](../factory-os/execution.md#owner-approvals).
+**Don't use this for:**
+- granting approval to publish or merge → [Owner approvals](../factory-os/execution.md#owner-approvals)
 
 ## Table of Contents
 

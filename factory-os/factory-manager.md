@@ -18,14 +18,14 @@ can decide, assign work, and hold each approval gate.
 - writing or delivering a brief or report to the owner → [Reporting to the owner](reporting.md)
 - how a WO opens, is reviewed, lands and closes → [`execution.md`](execution.md)
 - the document species and their invariants → [`documentation.md`](documentation.md)
-- project-specific tools, paths or owner rulings → the project's operating records
+- project-specific tools, paths or owner rulings → the records in that project's own repository
 
 ## Table of Contents
 
 | Phase | Section |
 |-------|---------|
 | 1. Roles | [The Factory Manager](#the-factory-manager) · [The agent tree](#the-agent-tree) |
-| 2. Operate | [Briefs](#briefs) · [Resources](#resources) · [The work order, end to end](#the-work-order-end-to-end) · [Reports](reporting.md#reports) |
+| 2. Operate | [Briefs](#briefs) · [Resources](#resources) · [The work order, end to end](#the-work-order-end-to-end) · [Reports](#reports) |
 | 3. House rules | [Rules of the house](#rules-of-the-house) · [FM handoff](#fm-handoff) · [What to watch for](#what-to-watch-for) |
 
 ## The Factory Manager

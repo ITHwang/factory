@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # /// script
+# requires-python = ">=3.15"
 # dependencies = []
 # ///
 """Check the content and metadata a Git branch would publish."""

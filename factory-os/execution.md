@@ -273,15 +273,22 @@ live in the work tree:
 | WO | `BRnnn-WOnnn` | BR-local, starting at 001 | `work-orders/007-<slug>.md` = `BR001-WO007` | |
 | CL row | `…-CLnnn` | Local per owning document | `BR001-CL002` · `BR001-FR002-CL005` · `BR001-WO007-CL003` | |
 
-**Names** — a WO's worktree and branch share one name, `brnnn-wonnn-<slug>`, all
-lowercase; a repo with several projects puts the project name first,
-`<project>-brnnn-wonnn-<slug>`. `slug` is one to four English words, ASCII only, at
-most 20 characters. The worktree is `.worktree/<name>/`, the branch is `<name>` with
-no prefix, and the merge step saves the worktree's output to
-`output/worktrees/<name>/`. Example: `br007-wo004-reset-token` for `BR007-WO004`, or
+**Names** — a change's worktree and branch share one name, all lowercase:
+
+| Case | Name |
+|---|---|
+| Project with work orders | `brnnn-wonnn-<slug>` |
+| Project without work orders | `yymmdd-<slug>`, the date the branch is created |
+| Several projects in one repo | `<project>-` in front of either form |
+
+`slug` is one to four English words, ASCII only, hyphen-separated, at most 20
+characters. The worktree is `.worktree/<name>/`, the branch is `<name>` with no
+prefix, and the merge step saves the worktree's output to `output/worktrees/<name>/`.
+If the name is already taken, choose another slug. Examples: `br007-wo004-reset-token`
+for `BR007-WO004`, `261214-central-factory` in a repository without work orders, and
 `app-br007-wo004-reset-token` in a repo where it belongs to the project `app`. The ID
-part makes the name unique in the repo and easy to search; the slug tells people
-which piece of work it is.
+or date part makes the name unique in the repo and easy to search; the slug tells
+people which piece of work it is.
 
 **The dashboard is split along the folder semantics** — two read models:
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # /// script
+# requires-python = ">=3.15"
 # dependencies = []
 # ///
 """Merge a work order's PR under The Factory's landing protocol, leaving nothing behind.

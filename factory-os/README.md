@@ -153,7 +153,7 @@ refer to the central Factory without embedding it as a Git submodule.
 Generalize lessons before contributing them to the Factory.
 
 See the [setup and verification guide](../how-to-use.md) for mapping a project
-to its Herdr workspace and GitHub repository, and for applying Factory updates.
+to its Herdr workspace and GitHub repository, and for changing the Factory.
 
 ## One full lifecycle, end to end
 
