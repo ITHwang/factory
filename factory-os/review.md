@@ -39,9 +39,10 @@ from the assumption that defects exist and is tasked with finding them.
 **Agent hierarchy.** Agents are spawned as a tree: an agent that spawns another is its
 **parent**, the spawned one its **child**. A parent manages its children's lifecycle and passes on
 the best result; it may let children explore broadly and collate them, and may spawn several
-independent critics. Communication is free, except into the blind: nothing reaches the reviewer
-except its brief and the evidence that brief names, and findings travel only through the review
-record. A matter for the owner reaches the owner through the FM. The reviewer is the one child
+independent critics. Communication is free, except into the blind: nothing is sent to the reviewer
+except its brief for each round and the evidence that brief names; a round brief names the commit
+and scope only, never the implementer's account of the fold. The reviewer may itself open anything
+the blind leaves open, and findings travel only through the review record. A matter for the owner reaches the owner through the FM. The reviewer is the one child
 that inherits nothing: it starts with a fresh context, whoever its parent is
 ([`factory-manager.md`](factory-manager.md)). A reviewer lists on its `Read:` line any message it
 received.
@@ -121,7 +122,7 @@ the order they happen:
 - **`Blinded:` comes first** — the blind is set before anything is
   read. It is the **implementer's** declaration, written as paths or globs
   (`docs/**/work-orders/**`), plus anything further held back.
-- **`Read:` is the reviewer's own** enumeration of what it actually opened — plain
+- **`Read:` is the reviewer's own** enumeration of what it actually opened, and any message it received, by sender — plain
   file paths are fine; a glob is optional compression for when it says the same
   thing more clearly and concisely (`docs/permanent/br002-*.md` rather than
   sixteen filenames).
@@ -292,7 +293,7 @@ Scope for this review: <the blinded globs and sources, including
 `docs/**/work-orders/**` and `implementer-session` — any named artifact
 diff exception, what to read first, and which documents are under review>.
 Put the globs and any exception on the round header's Blinded: line.
-On Read:, list what you actually opened by path or glob.
+On Read:, list what you actually opened by path or glob, and any message you received, by sender.
 
 Do not modify the implementation. Only report findings: append a round section
 to the review file reviews/<YYMMDD-HHMM>-review-<change-slug>.md — one row per
@@ -309,7 +310,7 @@ file per review loop, append-only, never deleted, no WO links):
 
 ## Round N — YYYY-MM-DD — verdict: approve | request-changes
 Blinded: docs/**/work-orders/** · implementer-session [+ <further sources or globs>] [except diff: <named artifact path>]
-Read: <paths or globs you actually opened, e.g. docs/permanent/br002-*.md · src/**>
+Read: <paths or globs you actually opened, e.g. docs/permanent/br002-*.md · src/**> [· messages received, by sender]
 | # | severity | where | requirement | failure scenario |
 |---|----------|-------|-------------|------------------|
 | 1 | blocker / major / minor | file:line | BRnnn-FRnnn | what breaks, concretely |

@@ -66,11 +66,14 @@ can decide, assign work, and hold each approval gate.
 - **A unique ID.** It is the agent's tab or session name, and the tag on its brief, its log line and its reports. A child's ID
   starts with its parent's, so the tree reads from the names.
 - **A parent manages its children, and only its own.** It owns their lifecycle: spawn, brief, feedback loops back and forth,
-  close. It may let them explore broadly, then collate and keep the best. When judgment decides the outcome, it may spawn
+  close. It may let them explore broadly, then collate and keep the best. When a parent ends or is lost, the FM adopts
+  its children; at handoff, the incoming FM adopts the outgoing FM's. When judgment decides the outcome, it may spawn
   several independent critics, none reading the others.
 - **Spawning is a tree; communication is free.** Any agent may report to, ask, or work with any other agent, however
-  the work is best served, except where a rule closes a channel. Nothing reaches a blind reviewer except its brief and
-  the evidence that brief names; findings travel only through the review record. Pass on the curated result, not the
+  the work is best served, except where a rule closes a channel. Nothing is sent to a blind reviewer except its brief for
+  each round and the evidence that brief names; a round brief names the commit and scope only, never the implementer's
+  account of the fold. The reviewer may itself open anything the blind leaves open; findings travel only through the
+  review record. Pass on the curated result, not the
   raw options.
 - **How agents message.** Every message carries its sender's ID. Only the owner types into the FM's session, and only a
   parent types into its own child's tab; all other traffic goes through reports, status files, or messages labeled with

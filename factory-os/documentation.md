@@ -472,7 +472,8 @@ permanent doc); the list holds at most a one-line pointer to it. A routine's
 rule lives in a record; its line here holds only when it is next due.
 
 A project that still tracks the former `docs/fleeting/` promotes each note into a
-record or a to-do line, then lists the folder under **Delete** for the owner.
+record, or sends it to the FM as a to-do line, and reports the folder to the FM for
+**Delete**.
 
 ### Reports — where agents write for humans
 
