@@ -1,6 +1,6 @@
 # Adversarial blind review
 
-> Last updated: 2026-12-01
+> Last updated: 2026-12-14
 
 ## TL;DR
 
@@ -36,16 +36,16 @@ from the assumption that defects exist and is tasked with finding them.
 | reviewer | an isolated agent, fresh context | find defects · hygiene sweep · verdict |
 | owner | the human | [approve mint, implementation, push, and merge](execution.md#owner-approvals) · decide escalated matters |
 
-**Agent hierarchy.** A plant may run its agents as a tree: an agent that spawns another is its
+**Agent hierarchy.** A project may run its agents as a tree: an agent that spawns another is its
 **parent**, the spawned one its **child**. A parent manages its children's lifecycle and passes only
 the best result up; it may let children explore broadly and collate them, and may spawn several
 independent critics. Escalation follows the tree up to the owner. The reviewer is the one child
 that inherits nothing: it starts with a fresh context, whoever its parent is
-([`orchestrator.md`](orchestrator.md)).
+([`factory-manager.md`](factory-manager.md)).
 
 ### What the reviewer sees — and never sees
 
-Start from the [separate reviewer brief](orchestrator.md#briefs). It names the
+Start from the [separate reviewer brief](factory-manager.md#briefs). It names the
 review scope and points directly to the evidence the reviewer may open.
 
 **The standard set:**
@@ -107,7 +107,7 @@ review scope and points directly to the evidence the reviewer may open.
   reference layer to trust. Composing that context is part of running the review
   well.
 - **Set the review scope before starting the reviewer.** The implementer
-  records the blind on the `Blinded:` line. The orchestrator asks the owner
+  records the blind on the `Blinded:` line. The Factory Manager asks the owner
   about any scope decision that needs the owner's judgment.
 
 ### The round header: `Blinded:` and `Read:`
@@ -227,7 +227,7 @@ Lives in the owning bundle at `reviews/<YYMMDD-HHMM>-review-<change-slug>.md`:
   foldable**: repairing it in place leaves the record claiming the owner decided
   on facts the owner never saw, and an accepted risk re-grounded without the owner
   is indistinguishable from an edit nobody approved.
-- **The protocol**: the implementer **holds the loop** → the orchestrator briefs
+- **The protocol**: the implementer **holds the loop** → the Factory Manager briefs
   the owner with the corrected facts and asks for a decision → the loop
   resumes after the owner's word → the fold row records the escalation with
   the ruling quoted.

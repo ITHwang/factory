@@ -189,7 +189,7 @@ delivery boundaries. Six rules apply to every orbit setup:
 6. Write-once/re-run-outward and the quantum jump are unchanged.
 
 If a project uses orbits, its **verification process** says what is real at
-each level and when to run its checks. A project can use SF's standard levels
+each level and when to run its checks. A project can use the Factory's standard levels
 and choose its own schedule.
 
 **Default orbit schedule:** Run the first level of checks when you save a

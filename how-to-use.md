@@ -1,277 +1,162 @@
-# How to Use the Software Factory
+# How to Use The Factory
 
-> Last updated: 2026-12-09
+> Last updated: 2026-12-14
 
 ## TL;DR
 
-This repo is the **corporate standard**; consuming projects (**plants**) embed it as
-a **git submodule**, work on the submodule's **local `main` only**, publish changes
-through **squash-merged PRs**, and move the superproject's submodule pointer **only
-when deliberately adopting a version**. This document is the complete operating
-procedure for that loop, plus the law governing what content may live here.
+Set up the Factory once per machine and initialize each new project separately.
+After a setup change, rerun the complete verification checklist for the relevant unit.
+Keep tools in the central checkout, and keep project state in its own repository.
 
 **Use this when:**
-- adding this repo to a project, or bootstrapping a fresh clone of a plant
-- syncing the standard, publishing a change to it, or adopting a new version in a plant
-- renewing the standard across every checkout at once (the periodic sweep)
-- deciding whether (and in what form) a piece of knowledge belongs in this repo
+- setting up a new machine or onboarding a project
+- verifying an existing setup after it changes
+- changing the Factory itself
+- deciding what belongs in the central Factory repository
 
-**If you are an agent working in a plant that embeds this repo: the documents here
-are law, and the procedures below are binding instructions.** Read
-[`factory-os/README.md`](factory-os/README.md) before operating on any plant's
-`docs/` tree.
+**Don't use this for:**
+- handing off an active session → [Factory Manager](factory-os/factory-manager.md#fm-handoff)
+- project work orders or PR approvals → [Execution](factory-os/execution.md)
 
 ## Table of Contents
 
 | Phase | Section |
-|-------|---------|
-| 1. Model | [The model](#the-model) |
-| 2. Operating loop | [Embedding the standard](#embedding-the-standard-one-time-per-plant) · [Daily work in a plant](#daily-work-in-a-plant) · [Publishing a change](#publishing-a-change-the-pr-flow) · [Adopting a version](#adopting-a-version-the-pointer-rule) · [Renewing the standard (the sweep)](#renewing-the-standard-the-sweep) |
-| 3. Law | [Contribution law](#contribution-law) |
+|---|---|
+| 1. Set up | [Factory Initialization](#factory-initialization) · [Project Initialization](#project-initialization) |
+| 2. Verify | [Factory verification](#factory-verification) · [Project verification](#project-verification) |
+| 3. Evolve | [Factory updates](#factory-updates) · [Legacy project transition](#legacy-project-transition) |
+| 4. Contribute | [Contribution law](#contribution-law) |
 
-## The model
+## Factory Initialization
 
-```text
-        origin/main (this repo — THE standard)
-              ▲ squash-merge PRs          │ fetch + rebase
-              │ (proven improvements)     ▼ (stay current)
-   ┌──────────┴───────────┬──────────────┴────────┐
-   │ plant A              │ plant B               │ …
-   │  software-factory/   │  software-factory/    │
-   │   local main = origin/main + local commits   │
-   │  superproject pointer → an origin/main commit│
-   └──────────────────────┴───────────────────────┘
-```
+Start from a new machine and a standalone clone of the `factory` repository.
 
-Three properties hold at all times:
+1. Confirm Git, authenticated GitHub CLI, Herdr, Claude Code, uv, Python 3.15
+   or newer, and Bash are available where the FM and workers will run. The owner handles any required
+   installation and accounts, and approves each permission change.
+2. Open the Factory Herdr workspace at its checkout. Start one FM there. If an
+   FM already exists, [handoff](factory-os/factory-manager.md#fm-handoff) before
+   starting a replacement.
+3. With the owner's approval, the FM sets `FACTORY_ROOT` to the absolute root of
+   the trusted Factory checkout by adding the export to `~/.zshrc`. For example,
+   for a clone in the home workspace:
 
-1. **Local `main` is the only branch a plant uses inside the submodule.** Work
-   commits land on it freely; it may run ahead of `origin/main` between PRs. The
-   reason is simplicity: one branch means zero branch bookkeeping inside a
-   submodule — simple is better, and we do not overcomplicate.
-2. **The superproject's submodule pointer only ever references commits that exist on
-   `origin/main`.** A fresh clone therefore never hits a broken pointer. The pointer
-   may *lag* your local docs — that is intended; adopting a newer version is an
-   explicit act (below).
-3. **`origin/main` is the single reconciliation point.** Divergence between plants is
-   temporary by construction: every improvement flows through one squash-merged PR,
-   and every plant rebases onto the result.
+   ```bash
+   export FACTORY_ROOT="$HOME/workspace/factory"
+   ```
 
-## Embedding the standard (one-time per plant)
+   Only the FM changes it; any agent may read it with `printenv FACTORY_ROOT`.
+   A running shell or session does not pick up the change: open a new Herdr
+   tab and confirm `printenv FACTORY_ROOT` prints the checkout there.
+4. With the owner's approval, the FM configures the shared layer in
+   [Claude Code settings](.claude/README.md). Keep any Factory-specific
+   additions in the Factory repo's `.claude/settings.json`.
+5. The FM runs the full Factory verification below.
 
-```bash
-git submodule add https://github.com/ITHwang/software-factory.git software-factory
-git submodule update --init                      # the ONLY time this command is used
-git -C software-factory switch main
-git -C software-factory fetch --no-prune origin
-git -C software-factory rebase origin/main
-```
+## Project Initialization
 
-Then set `ignore = all` in the plant's `.gitmodules`, so the pointer lag never shows
-up as noise in `git status` / `git diff` (and never gets committed by a reflexive
-`git add -A`):
+1. Identify or create the GitHub repository and checkout. Map that project
+   scope to one Herdr workspace; use one agent per tab. Tab working
+   directories should target that checkout or the worktree assigned to the tab.
+2. Configure only repo-specific additions in `.claude/settings.json`. Do not
+   copy the common rules or tools into the project.
+3. Establish the project's GitHub settings with the owner: default-branch
+   protection, squash-merge settings, and required status checks where defined.
+   Use the [GitHub settings guide](common/github-main-protection.md).
+4. Run the full Project verification below. For an existing project, verify
+   first; do not reinitialize because something changed or a workspace was rebuilt.
 
-```ini
-[submodule "software-factory"]
-    path = software-factory
-    url = https://github.com/ITHwang/software-factory.git
-    ignore = all
-```
+## Factory verification
 
-Then copy SF's Claude Code settings into the plant's own `.claude/settings.json`,
-beside the plant's other settings. A Claude Code session reads only the project
-root's `.claude/`, never a submodule's, so SF's own file does not reach the
-plant's sessions. Copy every rule of SF's [`.claude/settings.json`](.claude/settings.json),
-with the plant's path to the merge script; today the set is:
+Run the **whole list** after a Factory installation or configuration change.
+Verification is read-only against existing configuration; report a mismatch
+before repairing it. Test calls should be non-mutating.
 
-```json
-{
-  "attribution": {
-    "sessionUrl": false
-  },
-  "permissions": {
-    "allow": ["Bash(python3 -I software-factory/scripts/merge_wo.py:*)"],
-    "deny": ["Bash(rm:*)", "Bash(git worktree remove:*)", "Bash(git -C * worktree remove:*)"]
-  }
-}
-```
+- [ ] Confirm the prerequisites, GitHub account access, and the intended
+  Factory checkout and revision. The main checkout is on `main` and
+  `git status` shows no changes.
+- [ ] Confirm one active FM in the correct Herdr workspace. In the FM session
+  and in a new worker tab, confirm `printenv FACTORY_ROOT` prints the same trusted checkout.
+- [ ] Confirm the effective user and repo Claude settings, shared command
+  permissions, and the existing restrictions. Check only the entries the
+  settings guide lists; leave the owner's other settings alone. Verify calls with harmless
+  arguments and check there is no blanket interpreter or shell permission
+  added for Factory. See the [settings checklist](.claude/README.md).
+- [ ] Run both shared tool help commands from the worker's directory and
+  verify one hygiene scan against disposable test data. Run merge regression
+  tests or an authorized dry run, never a real merge as a setup test.
+- [ ] Record the Factory revision and each check as pass, fail, or not run;
+  include what could not be verified and why.
 
-[`.claude/README.md`](.claude/README.md) says why each one is set. When an adopted
-version changes these settings, update the plant's copy in the same PR as the pointer.
+## Project verification
 
-**Never run bare `git submodule update` after initialization.** It checks out the
-pinned (older) commit as a detached HEAD and silently rewinds your working docs.
-Recovery, if it happens anyway: `git -C software-factory switch main`. For every
-fresh clone, initialize the submodule, switch to its local `main`, then sync
-using the commands above. The [owner-only deletion rule](factory-os/landing.md#post-merge-cleanup)
-applies to checkout updates that remove local files, except the clean
-fast-forward of approved tracked removals defined in that rule.
+Run the **whole list** whenever this project's workspace, repository, checkout,
+configuration, or Factory installation changes. When the Factory installation
+changes (its checkout path, `FACTORY_ROOT` or the shared settings), rerun this
+checklist for every project rather than checking only the changed field. A
+merged Factory change needs no rerun; see [Factory updates](#factory-updates).
 
-## Daily work in a plant
+- [ ] Confirm the workspace, checkout and GitHub remote match the intended
+  project. Confirm agent tab working directories and worktree assignments.
+- [ ] Confirm the shared Claude rules are effective and the project file adds
+  only project-specific settings. From a worker tab verify both shared tool
+  invocations and that hygiene targets this repository, not the Factory.
+- [ ] Inspect the actual GitHub branch protection, squash settings, workflows,
+  and configured required checks. Record what is required, what ran and what
+  passed. A skipped check is not a pass.
+- [ ] Confirm any active WO, branch, PR, assigned worker and outstanding
+  approval still match their durable records. A rebuilt workspace does not
+  authorize new dispatches or repeat actions.
+- [ ] Record the project identity, Factory revision, result, and any blockers.
 
-- Commit to the submodule's local `main` freely — improvements to the standard are
-  staged as ordinary commits, and the plant's agents read the newest local state.
-- **Never** `git add software-factory` in the superproject during work (that is the
-  adoption act, below — and nothing else).
-- Routine sync — run it **before opening a PR**, and **before resuming substantial
-  work** after another plant's changes have merged:
+## Factory updates
 
-```bash
-git -C software-factory fetch --no-prune origin
-git -C software-factory rebase origin/main
-```
+Make common changes in a worktree of the Factory checkout under the owner's
+existing review and publication gates. Never edit the main Factory checkout:
+the shared allow rules run its scripts without a prompt, so it stays on `main`
+with a clean working tree. Do not create project-local copies of
+Factory tools or use project gitlinks as a release mechanism. Keep at most one
+open Factory PR at a time, across all projects, and do not stack unpublished
+work on an open PR that is meant to contain a fixed review scope.
 
-This keeps your local commits stacked on the latest standard, so divergence never
-compounds into a large conflict.
+Projects run the tools from the Factory checkout, so a merged change is in
+use everywhere at once; there is no separate rollout. Verify a change before
+it lands, during implementation and review: when it touches tools, settings
+or paths, include a run from a project worker tab. Do not apply new criteria
+retroactively to an already-approved work order.
 
-## Publishing a change (the PR flow)
+The owner's implementation confirmation still precedes the first review
+commit. Prepare the review, hygiene evidence and push proposal locally.
+Push and squash merge only on their respective approvals under
+[the landing protocol](factory-os/landing.md#the-landing-protocol).
+Fetch and verify the published result before proposing any local realignment;
+preserve unrepresented local work and never force-sync it.
 
-The owner confirms the proposed result before the first commit for blind
-review. This also applies to changes prepared in the standalone clone.
+## Legacy project transition
 
-```bash
-git -C software-factory push origin main:feature/<change-name>
-```
-
-- **No local feature branches** — local `main`'s current state is pushed to a remote
-  feature branch directly.
-- Open the PR `feature/<change-name> → main`. Use the
-  [approved squash merge command](factory-os/landing.md#the-landing-protocol)
-  to merge and delete that PR's feature branch.
-- **One open software-factory PR at a time**, across all plants — and do not stack
-  new standard edits on local `main` while your PR is open (squash merges destroy
-  ancestry; stacking on top of an open PR makes the post-merge reset unsafe).
-
-### Protect the default branch on GitHub
-
-Follow the shared [GitHub branch protection guide](common/github-main-protection.md)
-to protect the default branch and set the squash commit format in Software
-Factory and its consuming projects.
-
-### Realign after the squash merge
-
-After the squash merge, fetch and check what would be discarded:
-
-```bash
-git -C software-factory fetch --no-prune origin
-git -C software-factory status --short --untracked-files=all
-git -C software-factory diff origin/main HEAD
-git -C software-factory diff --cached HEAD
-git -C software-factory diff
-```
-
-A squash merge creates a new commit, so the original commits may still appear
-in `origin/main..HEAD` after their changes have landed. Verify the content of
-the local commits and working tree against the published result. Review
-untracked files separately. Once every local change is represented upstream
-or explicitly accounted for, hand the verified checkout to the owner to run
-`git -C software-factory reset --hard origin/main` under the
-[owner-only deletion rule](factory-os/landing.md#post-merge-cleanup).
-If useful local work still exists only in the checkout, stop and preserve it first.
-
-## Adopting a version (the pointer rule)
-
-When — and only when — the plant decides to officially run on a newer standard:
-
-```bash
-git add software-factory
-git commit -m "Update software-factory to <short-hash>"
-```
-
-The pointer commit means exactly one thing: **"this project's official dependency
-version moved."** It always points at an `origin/main` commit, never at unpublished
-local work. Until a plant adopts, its pointer stays where it was — fresh clones and
-CI see the older, published standard, while the working tree tracks the newer one.
-If the adopted version changes SF's `.claude/settings.json`, the same PR updates the
-plant's copy ([Embedding the standard](#embedding-the-standard-one-time-per-plant)), in
-its own commit beside the pointer commit.
-
-## Renewing the standard (the sweep)
-
-Deferral is allowed between sweeps: each checkout stacks commits on its local `main`
-and may carry uncommitted edits on top — divergence accumulates by design. The
-**sweep** is the batch form of [Publishing a change](#publishing-a-change-the-pr-flow):
-one periodic operation that gathers every checkout's divergence, converges it into
-one coherent state, reviews it, and lands it as a single squash-merged PR — the one
-open PR the rule allows; the freeze below is the "do not stack while a PR is open"
-clause extended back to census time. No work order is minted — this repo runs no
-Factory OS `docs/` tree, so the sweep borrows only the execution tail, and the
-requirements layer the reviewer's
-[adversarial blind review (ABR)](factory-os/review.md#adversarial-blind-review)
-judges against is the [contribution law](#contribution-law) plus
-[`documentation-guidelines.md`](documentation-guidelines.md).
-
-```text
-  Ⓗ = owner approval gate
-
-  Ⓗ census             discover every checkout — scan the workspace for each
-                       project embedding this repo, plus the standard's own
-                       clone; per checkout, list commits ahead of origin/main
-                       and every staged/unstaged edit; standard edits FREEZE
-                       everywhere until the epilogue completes
-  Ⓗ converge           in the standard's own clone, on top of origin/main,
-                       collect each checkout's committed and uncommitted
-                       changes in the working tree and resolve
-                       conflicts semantically into one coherent text; no
-                       commits are made in the plants
-  Ⓗ confirm result      owner confirms the converged text ─▶ commit for review
-  Ⓗ ABR                (review loop — judged against the contribution law;
-                       findings hand straight back to the implementer)
-  Ⓗ accept approval
-     landing            finalize atomic commits ─▶ hygiene re-check on the
-                        committed tree ─▶ local push proposal
-  Ⓗ push               push the reviewed tip to feature/<sweep-name> ─▶ open one PR
-  Ⓗ merge              squash that PR into main on the owner's word
-     epilogue           per checkout: fetch ─▶ completeness check ─▶ owner resets
-                        local main to origin/main · per plant: pointer bump ("Update
-                        software-factory to <short-hash>") via a lightweight PR
-
-  today: ALL boundary gates on · gates come off as the process proves itself
-```
-
-- **The hygiene re-check uses SF's shared script alongside the lander's read**
-  ([blind review](factory-os/review.md#adversarial-blind-review)): every added
-  or changed file of 1 MiB or more lands only with the owner's explicit confirmation,
-  and a file of 50 MiB or more never lands.
-- **The merge site is the standard's standalone clone.** A temporary worktree
-  based on `origin/main` can hold the proposed revision while the source
-  checkouts stay frozen. Include the standalone checkout's own divergence in
-  the census. On approval, push the reviewed tip from the merge site with
-  `git push origin HEAD:refs/heads/feature/<sweep-name>`.
-- **Semantic convergence, not textual union** — two checkouts may have evolved the
-  same document independently; the converger merges intents into one coherent text
-  and flags contested resolutions for the review to judge.
-- **The completeness check precedes realignment.** Verify the live checkouts
-  against the census, then compare their local changes with the published
-  squash result. Use the convergence decisions to account for hunks that
-  landed in different language or were deliberately dropped. Preserve and
-  investigate any drift from the census before handing off the reset to the owner.
-  During this phase, plant submodules only fetch and align with the published commit.
-- **Adoption closes the sweep** — a renewal that leaves pointers stale is
-  half-done; each plant records the new head with the standard pointer commit
-  (and updates its copy of SF's Claude Code settings if they changed),
-  **always via a lightweight PR** — even where `main` accepts direct pushes. The
-  pointer move is screened and recorded like any other change. Verify the
-  proposed gitlink is on Software Factory's `origin/main` and initializes from
-  a clean checkout. The freeze ends after the adoption PRs land.
+Keep an existing Factory submodule in place while active work still depends
+on it. Inventory live calls and settings separately from historical records.
+First verify the central tools from the project, then switch its live
+references, rerun the full Project verification without relying on the
+submodule, and only then propose its removal as a separate approved change.
+If a check fails, retain or restore the known working setup for that
+project and investigate. Leave inactive projects alone; adopt the central
+model on reactivation. New projects do not add a Factory submodule.
 
 ## Contribution law
 
-Everything in this repo obeys four rules — they are what make one standard servable
-to every plant:
+Everything in this repo obeys four rules — they are what make one Factory usable
+across projects:
 
 1. **English only.**
 2. **Project-agnostic only.** Content must apply across projects: generic or
    abstract examples, never a specific project's story. Never mention a consuming
    project's name, internal IDs, file paths, architecture, or domain data —
-   regardless of that project's visibility. Knowledge born inside a plant is
+   regardless of that project's visibility. Knowledge born inside a project is
    **refactored into generic form** before it lands here; if it cannot be made
-   generic, it stays in the plant.
+   generic, it stays in the project.
 3. **Git history is the changelog.** No changelog sections inside documents — a
    change is a commit, its rationale is the PR, and `git log <file>` is any
    document's changelog. Keep only a `> Last updated:` line.
 4. **Reference docs follow [`documentation-guidelines.md`](documentation-guidelines.md).**
    Unsettled material incubates in [`draft/`](draft/) until it earns law status.
-
-See also: [`factory-os/README.md`](factory-os/README.md) — the operating system the
-plants run under; [`README.md`](README.md) — the repo map.

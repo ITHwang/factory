@@ -1,14 +1,15 @@
-# Orchestrator — running a plant with a tree of agents
+# Factory Manager — coordinating the Factory and its projects
 
-> Last updated: 2026-12-03
+> Last updated: 2026-12-14
 
 ## TL;DR
 
-How one agent, the **orchestrator**, works for the owner and runs a tree of agents: who talks to the owner, who decides what,
-how parents and children work together, and who holds which gate.
+One **Factory Manager (FM)** works for the owner from the Factory Herdr workspace
+and coordinates the Factory and all project workspaces. This guide defines who
+can decide, assign work, and hold each approval gate.
 
 **Use this when:**
-- starting a session as a plant's orchestrator, or spawning any agent
+- starting or replacing the Factory Manager, or spawning any agent
 - deciding whether to ask the owner or to decide as the owner's proxy
 - assigning work to children, giving feedback, or escalating a result
 - assigning a work order to an agent
@@ -17,19 +18,22 @@ how parents and children work together, and who holds which gate.
 - writing or delivering a brief or report to the owner → [Reporting to the owner](reporting.md)
 - how a WO opens, is reviewed, lands and closes → [`execution.md`](execution.md)
 - the document species and their invariants → [`documentation.md`](documentation.md)
-- a plant's tools, model names, paths and the owner's recorded words → the plant's own orchestrator file
+- project-specific tools, paths or owner rulings → the records in that project's own repository
 
 ## Table of Contents
 
 | Phase | Section |
 |-------|---------|
-| 1. Roles | [The orchestrator](#the-orchestrator) · [The agent tree](#the-agent-tree) |
-| 2. Operate | [Briefs](#briefs) · [Resources](#resources) · [The work order, end to end](#the-work-order-end-to-end) · [Reports](reporting.md#reports) |
-| 3. House rules | [Rules of the house](#rules-of-the-house) · [What to watch for](#what-to-watch-for) |
+| 1. Roles | [The Factory Manager](#the-factory-manager) · [The agent tree](#the-agent-tree) |
+| 2. Operate | [Briefs](#briefs) · [Resources](#resources) · [The work order, end to end](#the-work-order-end-to-end) · [Reports](#reports) |
+| 3. House rules | [Rules of the house](#rules-of-the-house) · [FM handoff](#fm-handoff) · [What to watch for](#what-to-watch-for) |
 
-## The orchestrator
+## The Factory Manager
 
-- **The owner's primary agent.** The orchestrator is the owner's point of
+- **One manager for the Factory.** A project workspace groups the tabs for that project,
+  one agent per tab. It does not get another Factory Manager. See the
+  [Factory and Project definitions](../terminology.md#factory-and-project).
+- **The owner's primary agent.** The FM is the owner's point of
   contact. It makes decisions within its authority and sends the owner a
   brief directly whenever their decision or approval is needed.
 - **The owner's proxy.** It knows the owner's taste, rulings, records and process well enough to decide as the owner would.
@@ -46,13 +50,14 @@ how parents and children work together, and who holds which gate.
 
 ## The agent tree
 
-- **Three kinds of agent.** The **orchestrator**; **flash agents**, a cheap tier for simple, ordinary work; **deep agents**, a
+- **Three kinds of agent.** The **FM**; **flash agents**, a cheap tier for simple, ordinary work; **deep agents**, a
   strong tier for judging, reviewing, hard builds and other complex work. A child's tier follows its task's complexity, never
   its parent's model.
-- **Backend, model, and effort.** Subagents use the orchestrator's backend by
+- **The FM's model.** When the FM runs on the Claude backend, it uses Opus 5.5 at medium effort, until the owner changes it.
+- **Backend, model, and effort.** Subagents use the FM's backend by
   default. Choose a different backend when the case calls for it. Select the
   specific model and reasoning effort separately for the task.
-- **Parent and child.** An agent that spawns another is its **parent**; the spawned one is its **child**. The orchestrator and
+- **Parent and child.** An agent that spawns another is its **parent**; the spawned one is its **child**. The FM and
   deep agents may be parents.
 - **A unique ID.** It is the agent's tab or session name, and the tag on its brief, its log line and its reports. A child's ID
   starts with its parent's, so the tree reads from the names.
@@ -60,10 +65,10 @@ how parents and children work together, and who holds which gate.
   close. It may let them explore broadly, then collate and keep the best. When judgment decides the outcome, it may spawn
   several independent critics, none reading the others.
 - **Every agent escalates its best result to its parent** — the curated result, not the raw options.
-- **The orchestrator keeps the whole tree.** It knows every agent's status and regulates the tree by judgment: how many, how
+- **The FM keeps the whole tree.** It knows every agent's status and regulates the tree by judgment: how many, how
   deep, when to stop or redirect one. There is no fixed cap.
 - **Divide well; do not fence.** Isolation comes from well-divided tasks, not from fencing agents into folders. Conflicts still
-  happen: escalate early — a child tells its parent, a parent tells the orchestrator. No agent types into the orchestrator's
+  happen: escalate early — a child tells its parent, a parent tells the FM. No agent types into the FM's
   session, because a typed message reads as the owner speaking; agents escalate through their report and status files.
 - **Every rule binds every agent, at every level.**
 
@@ -76,6 +81,11 @@ One bespoke brief per child, never templated and never a placeholder. It says wh
 read first and in what order, what to produce and where, the limits, the report to write back, a timebox, and the closing line
 "reply DONE <path>". When the child works in a worktree, the brief names the worktree with the work order. The parent reads the
 child's report and checks the evidence when needed.
+
+**Factory tools in a brief.** When a child needs a shared Factory tool, the brief gives the complete command with the absolute
+path already resolved from `FACTORY_ROOT`, for example `uv run <FACTORY_ROOT>/scripts/hygiene.py …` with the real path in
+place of `<FACTORY_ROOT>`. The child runs it as written; it matches the shared allow rules. A child that needs the path
+otherwise reads it with `printenv FACTORY_ROOT`. No agent types `$FACTORY_ROOT` in a command.
 
 **Briefing a blind reviewer.** Give the reviewer a separate brief with the
 recorded review scope and direct paths to the artifacts and evidence they may
@@ -116,8 +126,8 @@ If the host cannot enforce the restriction, stop and tell the owner.
 
 ## The work order, end to end
 
-A work order is run by its **assigned agent**: the orchestrator, or a deep
-agent it assigns. The orchestrator handles the four normal
+A work order is run by its **assigned agent**: the FM, or a deep
+agent it assigns. The FM handles the four normal
 [owner approvals](execution.md#owner-approvals): mint, implementation, push,
 and merge. The implementation can go through as many owner review rounds as
 needed before the owner confirms the result.
@@ -138,7 +148,7 @@ needed before the owner confirms the result.
   It relays every verdict
   verbatim. A finding that would change an owner ruling holds
   the loop and goes up the tree to the owner (the escalation exception).
-- **Two proposal reports, one for mint and one for push**, each written in the plant's ignored output folder and never
+- **Two proposal reports, one for mint and one for push**, each written in the project's ignored output folder and never
   committed. The **mint proposal report** is read at the mint gate; on the owner's yes it becomes the work order. The
   **push proposal report** is read at the push gate; it shows the commit messages and the PR's title and description as
   they will be pushed. Both proposal reports, mint and push, stay local: never committed, never published.
@@ -167,12 +177,28 @@ delivery, and final reports.
 - **Skills and agent CLIs are the owner's.** No agent installs a skill or updates an agent CLI; an update banner is ignored.
 - **Use the domain's own jargon.** Name a thing by the term its industry uses; when none exists, say so and describe it plainly.
 
+## FM handoff
+
+The outgoing FM leaves a checkpoint in the existing work records and a short
+handoff pointing to them. For each active project, record the GitHub repo and
+current workspace mapping, WO and branch or PR, responsible agent, evidence,
+next action, pending owner approval, and the Factory revision used for checks.
+Keep durable decisions in the project record, not solely in an ignored note.
+
+Before sending instructions, the incoming FM compares that checkpoint with
+live Herdr tabs and repository or PR state. Reconcile discrepancies; an
+unreadable or missing tab is not proof that work stopped. Reuse the existing
+assignment where possible and never repeat a push, merge, or dispatch on the
+strength of a handoff alone. Verify the exact scope of any recorded approval.
+Retire the former FM's coordination role at handoff so that two sessions do
+not issue instructions for the same work.
+
 ## What to watch for
 
 - **A fix that misses a sibling sentence.** Before a fold is declared done, grep every sibling statement of each rewritten fact.
 - **Two readings of the same evidence.** Measure again at a finer grain; do not pick a side.
 - **Rate limits and bot checks on external sites.** One process at a time, paced; stop on a 429.
 - **A child idle while a background job runs is not finished.** Watch its report file.
-- **The orchestrator's own token budget.** When it runs low, write the handoff first.
+- **The FM's own token budget.** When it runs low, write the handoff first.
 - **An ignored handoff is never the sole permanent source of truth.** Promote durable decisions and project facts to tracked
   records first.

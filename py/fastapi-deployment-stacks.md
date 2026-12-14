@@ -1,6 +1,6 @@
 # FastAPI Deployment Stacks
 
-> Last updated: 2026-05-13
+> Last updated: 2026-12-14
 
 ## TL;DR
 
@@ -13,7 +13,7 @@ How to deploy a FastAPI app to production — what each component (Uvicorn, Guni
 - auditing an existing deployment for missing supervision layers
 
 **Don't use this for:**
-- application-code patterns → `./python-backend-architecture.md`
+- application-code patterns → `./py-backend-architecture.md`
 - FastAPI request/response design → FastAPI's own docs
 - container-image build best-practices (out of scope)
 

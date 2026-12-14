@@ -1,6 +1,6 @@
 # Choosing Typed Data Structures
 
-> Last updated: 2026-05-11
+> Last updated: 2026-12-14
 
 ## TL;DR
 
@@ -87,7 +87,7 @@ class UserPayload(TypedDict):
 - `total=False` flips the default so every key is optional unless wrapped in `Required[T]`.
 - `TypedDict` performs **no runtime validation** — it only informs the type checker. If validation is needed at this boundary, that's a `BaseModel`.
 
-`./langgraph-graph-architecture.md` is the canonical example: graph state is a `TypedDict` so LangGraph can merge updates by key.
+`./langgraph.md#building-a-graph` is the canonical example: graph state is a `TypedDict` so LangGraph can merge updates by key.
 
 ## `dataclass` — Lightweight Typed Objects
 
@@ -196,7 +196,7 @@ Both constrain a value to a fixed set. The decision is **behavior**, not scope.
       def is_binary(self) -> bool:
           return self is DocumentType.PDF
   ```
-  `StrEnum` (Python 3.11+) is the right choice when the value round-trips through JSON or a database — the enum member *is* its string value, so serialization is lossless. See `[./preprocessor-pipeline.md](./preprocessor-pipeline.md)` for an `enum + to_class()` dispatch pattern that uses this exact property.
+  `StrEnum` (Python 3.11+) is the right choice when the value round-trips through JSON or a database — the enum member *is* its string value, so serialization is lossless.
 
 If you find yourself adding methods to a `Literal` (you can't), or grepping a project for hardcoded string literals to keep them in sync, you wanted an `Enum`.
 
@@ -215,7 +215,7 @@ class UserRepository(Protocol):
 
 Any class with matching method signatures satisfies it; no inheritance required. This is the right tool for ports in a Ports-and-Adapters layout.
 
-For depth — Protocol vs ABC vs mixin, `@runtime_checkable` caveats, default method bodies — see `[./abstractions.md](./abstractions.md)`.
+For depth — Protocol vs ABC vs mixin, `@runtime_checkable` caveats, default method bodies — see `[./py-abstractions.md](./py-abstractions.md)`.
 
 ## Pitfalls
 
@@ -229,6 +229,5 @@ For depth — Protocol vs ABC vs mixin, `@runtime_checkable` caveats, default me
 ## See Also
 
 - `[./README.md](./README.md)` — Python folder index.
-- `[./abstractions.md](./abstractions.md)` — Protocol, ABC, mixin, and composition in depth.
-- `[./preprocessor-pipeline.md](./preprocessor-pipeline.md)` — `StrEnum` + `to_class()` dispatch as a worked example.
-- `[./langgraph-graph-architecture.md](./langgraph-graph-architecture.md)` — `TypedDict` as graph state schema.
+- `[./py-abstractions.md](./py-abstractions.md)` — Protocol, ABC, mixin, and composition in depth.
+- `[./langgraph.md#building-a-graph](./langgraph.md#building-a-graph)` — `TypedDict` as graph state schema.

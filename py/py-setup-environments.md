@@ -1,6 +1,6 @@
 # Python Environment Setup
 
-> Last updated: 2026-11-29
+> Last updated: 2026-12-14
 
 ## TL;DR
 
@@ -136,7 +136,7 @@ Commit `mise.toml` so every developer and automation runner resolves the same Py
 
 ### Initialize The uv Project
 
-Workflow assumption: the folder is created by copying a bootstrap markdown set out of the software-factory repo, so it already has docs (including this one) but no Python project metadata yet.
+Workflow assumption: the folder is created by copying a bootstrap markdown set from the central Factory repository, so it already has docs (including this one) but no Python project metadata yet.
 
 From the project root:
 

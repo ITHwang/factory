@@ -1,6 +1,6 @@
 # Execution — running BRs, FRs, and Work Orders
 
-> Last updated: 2026-12-08
+> Last updated: 2026-12-14
 
 ## TL;DR
 
@@ -99,7 +99,7 @@ The BR's working state. Repeat per work item:
   progress. Work orders follow that process. [Orbit
   engineering](orbit-engineering.md) is one way to organize those checks.
   The **[review loop](review.md#adversarial-blind-review)** runs before landing. The
-  orchestrator handles the [normal approvals](#owner-approvals) and brings the
+  Factory Manager handles the [normal approvals](#owner-approvals) and brings the
   owner any specific decision that needs them.
 - **The owner confirms implementation before the first commit.** From mint
   through implementation, keep the WO's changes uncommitted. Once the owner
@@ -273,15 +273,22 @@ live in the work tree:
 | WO | `BRnnn-WOnnn` | BR-local, starting at 001 | `work-orders/007-<slug>.md` = `BR001-WO007` | |
 | CL row | `…-CLnnn` | Local per owning document | `BR001-CL002` · `BR001-FR002-CL005` · `BR001-WO007-CL003` | |
 
-**Names** — a WO's worktree and branch share one name, `brnnn-wonnn-<slug>`, all
-lowercase; a repo with several projects puts the project name first,
-`<project>-brnnn-wonnn-<slug>`. `slug` is one to four English words, ASCII only, at
-most 20 characters. The worktree is `.worktree/<name>/`, the branch is `<name>` with
-no prefix, and the merge step saves the worktree's output to
-`output/worktrees/<name>/`. Example: `br007-wo004-reset-token` for `BR007-WO004`, or
+**Names** — a change's worktree and branch share one name, all lowercase:
+
+| Case | Name |
+|---|---|
+| Project with work orders | `brnnn-wonnn-<slug>` |
+| Repository without work orders | `yymmdd-<slug>`, the date the branch is created |
+| Several projects in one repo | `<project>-` in front of either form |
+
+`slug` is one to four English words, ASCII only, hyphen-separated, at most 20
+characters. The worktree is `.worktree/<name>/`, the branch is `<name>` with no
+prefix, and the merge step saves the worktree's output to `output/worktrees/<name>/`.
+If the name is already taken, choose another slug. Examples: `br007-wo004-reset-token`
+for `BR007-WO004`, `261214-central-factory` in a repository without work orders, and
 `app-br007-wo004-reset-token` in a repo where it belongs to the project `app`. The ID
-part makes the name unique in the repo and easy to search; the slug tells people
-which piece of work it is.
+or date part makes the name unique in the repo and easy to search; the slug tells
+people which piece of work it is.
 
 **The dashboard is split along the folder semantics** — two read models:
 
@@ -341,13 +348,13 @@ node. Five rules keep it sane:
     present, to the main checkout's `output/worktrees/<branch>/`;
     if that destination already exists, stop and ask the owner. Other ignored files (caches, for example) go with the worktree. Then the
     worktree is removed with `git worktree remove`, without `--force`, at the merge.
-    The command deletes ignored files without a warning. SF's
+    The command deletes ignored files without a warning. The Factory's
     [merge script](../scripts/README.md#merge-script) does both, in this order.
   - The main checkout ignores the worktree folder.
 
 ## Owner approvals
 
-Normal work has four owner approvals. The orchestrator handles these with the
+Normal work has four owner approvals. The Factory Manager handles these with the
 owner and briefs them whenever a decision needs their judgment.
 
 | Approval | What the owner decides |
@@ -368,7 +375,7 @@ owner and briefs them whenever a decision needs their judgment.
 
 The blind reviewer gives the verdict. When the reviewer approves, landing
 preparation can start. If an issue at any phase needs the owner's decision or
-approval, the orchestrator sends a brief with the facts and asks directly.
+approval, the Factory Manager sends a brief with the facts and asks directly.
 Pause the affected work until the owner decides.
 
 When a work order spans a submodule and superproject, use one implementation
@@ -376,8 +383,8 @@ confirmation and one blind review, with a separate diff and hygiene check
 for each repository. Land the innermost submodule first. After its approved
 push and merge, the superproject can pin the published submodule commit and
 proceed through its own push and merge approvals. The work order, review
-record, and CL rows live in the superproject. Software Factory's own submodule
-workflow is defined in [how-to-use.md](../how-to-use.md).
+record, and CL rows live in the superproject. The central Factory itself is not a project
+submodule; see [the update guide](../how-to-use.md#factory-updates).
 
 ## Agent handoff
 

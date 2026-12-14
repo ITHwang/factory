@@ -1,6 +1,6 @@
 # LangGraph
 
-> Last updated: 2026-05-14
+> Last updated: 2026-12-14
 
 ## TL;DR
 
@@ -101,7 +101,7 @@ class ResearchAgent(Protocol):
 
 The container builds the implementation once at startup and hands it to the route.
 
-Container wiring (`Singleton` per compiled graph — building is expensive, so the graph is built once at startup) lives in [./dependency-injector.md#langgraph](./dependency-injector.md#langgraph).
+Container wiring (`Singleton` per compiled graph — building is expensive, so the graph is built once at startup) follows the archetypes in [./dependency-injector.md#typical-container-patterns](./dependency-injector.md#typical-container-patterns).
 
 If a route accepts a request-driven choice between graphs, do that selection in the route handler with a small `match` block — there is no global registry.
 
@@ -509,7 +509,7 @@ graphs:
     max_iterations: 12
 ```
 
-The container passes each graph its config slice (e.g. `config=config.graphs.compaction`) at construction. See [./dependency-injector.md#langgraph](./dependency-injector.md#langgraph) for the full wiring and the [`Configuration` provider walkthrough](./dependency-injector.md).
+The container passes each graph its config slice (e.g. `config=config.graphs.compaction`) at construction. See [./dependency-injector.md#typical-container-patterns](./dependency-injector.md#typical-container-patterns) for the full wiring and the [`Configuration` provider walkthrough](./dependency-injector.md).
 
 See also: [dependency-injector `Configuration` provider](https://python-dependency-injector.ets-labs.org/providers/configuration.html).
 
@@ -523,12 +523,12 @@ Tight checklist when introducing a new graph. Each line is the minimum bar — f
 - **Configure** via the DI container (`providers.Configuration(yaml_files=[...])`) — no per-class YAML mandate. See [./dependency-injector.md](./dependency-injector.md).
 - **Wire** as a Protocol-typed port in the business layer (`ResearchAgent`, `CompactionAgent`, …); the graph satisfies it structurally — no inheritance.
 - **Expose** via `providers.Singleton` in the container so the graph compiles once at startup.
-- **Service-exposed graphs** need a route + auth + rate-limit policy. See [./rate-limit.md](./rate-limit.md).
+- **Service-exposed graphs** need a route + auth + rate-limit policy. See [./py-rate-limit.md](./py-rate-limit.md).
 - **Tests** in two paths: API tests mock the port Protocol; graph functional tests use `LLMToolEmulator` with a real LLM. See [Testing](#testing).
 
 ## Mixins
 
-For the general Protocol / ABC / Mixin / Composition trade-offs, see [./abstractions.md](./abstractions.md). Graph-specific guidance: reach for a mixin only when 2+ graphs need the same utility behavior — emitting token usage, structured logging hooks, a small cache wrapper.
+For the general Protocol / ABC / Mixin / Composition trade-offs, see [./py-abstractions.md](./py-abstractions.md). Graph-specific guidance: reach for a mixin only when 2+ graphs need the same utility behavior — emitting token usage, structured logging hooks, a small cache wrapper.
 
 Example — emit token usage at end-of-run as a custom stream event, shared by every graph that produces an `AIMessage` chain:
 
@@ -580,7 +580,7 @@ tests/
       test_research_graph.py
 ```
 
-For app-lifespan setup, `pytest_asyncio.fixture` wiring, and `LifespanManager`, see [./python-tests.md](./python-tests.md).
+For app-lifespan setup, `pytest_asyncio.fixture` wiring, and `LifespanManager`, see [./py-tests.md](./py-tests.md).
 
 See also: [pytest](https://docs.pytest.org/en/stable/), [pytest-asyncio](https://pytest-asyncio.readthedocs.io/en/latest/), [pytest markers](https://docs.pytest.org/en/stable/how-to/mark.html).
 
@@ -698,7 +698,7 @@ See also: [`LLMToolEmulator` reference](https://reference.langchain.com/python/l
 
 ### Testing Pitfalls
 
-- **Inheriting from the port `Protocol` in your mock.** Protocol is structural — implementing the methods is enough. Inheritance is the wrong tool here (see [./abstractions.md](./abstractions.md) for the ABC vs. Protocol vs. Mixin split).
+- **Inheriting from the port `Protocol` in your mock.** Protocol is structural — implementing the methods is enough. Inheritance is the wrong tool here (see [./py-abstractions.md](./py-abstractions.md) for the ABC vs. Protocol vs. Mixin split).
 - **Mocking LiteLLM or individual tools in API tests.** The agent runner encapsulates them — overriding lower layers means you're testing the wrong seam.
 - **Asserting exact strings on LLM output.** Real LLMs vary across runs. Assert on substrings, length bounds, structured-output fields, or message-count bounds.
 - **Forgetting that `LLMToolEmulator` still calls a real LLM.** It emulates *tools* via an LLM, not "removes the LLM." If you want zero-cost tests, that's the API path (Protocol mock). The two paths exist for different reasons.

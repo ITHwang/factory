@@ -1,6 +1,6 @@
 # Python Toolchain Setup
 
-> Last updated: 2026-05-14
+> Last updated: 2026-12-14
 
 ## TL;DR
 
@@ -14,7 +14,7 @@ How to wire ruff (lint + format), mypy (typecheck), pre-commit (git hooks), and 
 **Don't use this for:**
 - installing the Python runtime / setting up `uv` itself → `./py-setup-environments.md`
 - language-level conventions (version, framework choices) → `./README.md`
-- API test patterns → `./python-tests.md`
+- API test patterns → `./py-tests.md`
 
 ## Table of Contents
 
@@ -29,7 +29,7 @@ How to wire ruff (lint + format), mypy (typecheck), pre-commit (git hooks), and 
 
 ## Setup
 
-Run these in order from a freshly-initialized uv project (see `setup-environments.md`).
+Run these in order from a freshly-initialized uv project (see `py-setup-environments.md`).
 
 ```bash
 # 1. Install tooling into the project
@@ -128,7 +128,7 @@ ruff format --check         # CI check (no writes)
 
 Run order in pre-commit and CI: `ruff check` → `ruff format --check`.
 
-Ruff infers `target-version` from `[project] requires-python` in `pyproject.toml`. If `requires-python` is unset, ruff falls back to its default and `UP` (pyupgrade) rewrites to the oldest supported syntax. Always set `requires-python` (covered in `setup-environments.md`).
+Ruff infers `target-version` from `[project] requires-python` in `pyproject.toml`. If `requires-python` is unset, ruff falls back to its default and `UP` (pyupgrade) rewrites to the oldest supported syntax. Always set `requires-python` (covered in `py-setup-environments.md`).
 
 ### Mypy
 

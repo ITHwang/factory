@@ -1,6 +1,6 @@
 # LangChain
 
-> Last updated: 2026-05-14
+> Last updated: 2026-12-14
 
 ## TL;DR
 
@@ -123,7 +123,7 @@ HTTP request
 
 The important ownership rule: settings are data, `AgentFactory` is the actor that constructs the agent, and the container decides what gets injected.
 
-Container wiring (the multi-provider agent chain — model, adapters, agent factory, top-level service) lives in [./dependency-injector.md#langchain](./dependency-injector.md#langchain).
+Container wiring (the multi-provider agent chain — model, adapters, agent factory, top-level service) follows the archetypes in [./dependency-injector.md#typical-container-patterns](./dependency-injector.md#typical-container-patterns).
 
 ## Core Pattern
 
@@ -705,7 +705,7 @@ async def ask_stream(
 
 ## Testing
 
-API tests follow [`./python-tests.md`](./python-tests.md): replace the adapter
+API tests follow [`./py-tests.md`](./py-tests.md): replace the adapter
 boundary, then call the real route and service/use-case.
 
 ```python

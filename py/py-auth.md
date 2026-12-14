@@ -1,6 +1,6 @@
 # FastAPI Authentication
 
-> Last updated: 2026-05-15
+> Last updated: 2026-12-14
 
 ## TL;DR
 
@@ -18,7 +18,7 @@ Comparison-driven FastAPI auth guide. Names the architectural dimensions (identi
 - login UI / provider console configuration → upstream provider docs
 - rate-limiting `/login` `/register` `/refresh` → [`./py-rate-limit.md`](./py-rate-limit.md)
 - persistence of auth tables → [`./sqlalchemy.md`](./sqlalchemy.md)
-- container wiring for the verifier → [`./dependency-injector.md#cognito-auth`](./dependency-injector.md#cognito-auth)
+- container wiring for the verifier → [`./dependency-injector.md#typical-container-patterns`](./dependency-injector.md#typical-container-patterns)
 
 ## Table of Contents
 
@@ -808,7 +808,7 @@ class CognitoJWTVerifier:
 
 A `CognitoAdminClient` exists for operational workflows (group membership management, user listing) and is wired separately as a `Factory`. Its surface is SDK-shaped and not load-bearing for the auth path; see the wiring section below.
 
-Container wiring (the verifier as `Singleton`, the `cognito-idp` boto client as `Resource`, the admin client as `Factory`) lives in [`./dependency-injector.md#cognito-auth`](./dependency-injector.md#cognito-auth). The `CognitoJWTVerifier` slots in as the concrete `JWTVerifier` adapter behind the port.
+Container wiring (the verifier as `Singleton`, the `cognito-idp` boto client as `Resource`, the admin client as `Factory`) follows the archetypes in [`./dependency-injector.md#typical-container-patterns`](./dependency-injector.md#typical-container-patterns). The `CognitoJWTVerifier` slots in as the concrete `JWTVerifier` adapter behind the port.
 
 See also: [AWS Cognito JWT verification](https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-tokens-verifying-a-jwt.html), [Cognito access token claims](https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-the-access-token.html), [PyJWT JWKS usage](https://pyjwt.readthedocs.io/en/latest/usage.html#retrieve-rsa-signing-keys-from-a-jwks-endpoint), [FastAPI security tools](https://fastapi.tiangolo.com/reference/security/), [FastAPI OAuth2 scopes](https://fastapi.tiangolo.com/advanced/security/oauth2-scopes/).
 

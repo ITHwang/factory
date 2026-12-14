@@ -453,7 +453,7 @@ docs root, and a finished BR's bundle moves to `docs/done/`:
 ### Reports — where agents write for humans
 
 - **Writing and delivery** follow the shared [reporting guidance](reporting.md).
-  The plant records any local preferences in its own guidance.
+  The project records any local preferences in its own guidance.
 - **One place for finals.** A work order has one or more final reports. Track
   each new final report as a single HTML file in the BR bundle's `reports/`,
   indexed by `reports/README.md`. Keep existing reports in their current

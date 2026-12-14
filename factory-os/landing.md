@@ -1,6 +1,6 @@
 # Landing a change
 
-> Last updated: 2026-12-09
+> Last updated: 2026-12-14
 
 ## TL;DR
 
@@ -22,7 +22,7 @@ verdict and the hygiene passes during review.
 Run the pre-flight checks before the first commit. Resume landing preparation
 once the [review verdict](review.md#the-report) is **approve** and the hygiene
 sweep is clean. The lander handles routine reconciliation and sends any decision
-reserved for the owner through the orchestrator.
+reserved for the owner through the Factory Manager.
 
 0. **Pre-flight** — before the WO's first commit (made just before the first review round), two checks:
    - **Attribution:** check that the tools in use won't add private session
@@ -51,17 +51,16 @@ reserved for the owner through the orchestrator.
    they reach the remote too. Anything else no reviewer read in this change, the lander
    finds and reads case by case, and names in the push proposal report. It runs the
    [ABR hygiene sweep](review.md#conduct) (secrets/credentials → large files →
-   unintended files → agent attribution) on them. Run Software Factory's shared
-   hygiene script over the final change and each outgoing commit. Software Factory
-   maintains the script, and projects use the version in their SF submodule.
-   SF can share other checks that apply across repositories. Each project owns
-   its verification and CI/CD and can invoke SF's checks from its pipeline.
+   unintended files → agent attribution) on them. Run the Factory's shared
+   hygiene script over the final change and each outgoing commit. Projects
+   run the shared tool by the absolute path given in the brief. Each project owns its
+   verification and CI/CD settings.
    The size rule applies again: every file of 1 MiB or more is named in the push
    proposal report with the owner's confirmation, and nothing of 50 MiB or more lands.
 
    See the [shared scripts guide](../scripts/README.md#hygiene-checker) for the
    command, required inputs, and exit codes.
-4. **Push proposal report** — written in the plant's ignored output folder, never committed:
+4. **Push proposal report** — written in the project's ignored output folder, never committed:
    the base SHA synced against, the hygiene results, each review round's verdict,
    and the commit-by-concern plan. This is the landing pass's evidence line — the
    mirror of ABR's in-report sweep record. It includes the commit messages and the PR's
@@ -82,7 +81,7 @@ reserved for the owner through the orchestrator.
 7. **Merge** — on the owner's "merge" (or "push and merge" at the push gate).
    The goal: the change is on main, and nothing of the WO is left behind. The
    owner's word covers the three steps below, in this order. An agent does them
-   by running SF's [merge script](../scripts/README.md#merge-script), which the
+   by running the Factory's [merge script](../scripts/README.md#merge-script), which the
    [Claude Code settings](../.claude/README.md) allow while they deny a worktree
    removed by hand:
    1. **Save the outputs.** Move the WO worktree root's single ignored
@@ -149,7 +148,7 @@ git-only by design** — the WO's record was closed during implementation
    branches are gone, or exactly what is left and why, and any expected follow-up
    merge conflicts.
 
-**Owner-only deletion.** In Software Factory and every project, the owner
+**Owner-only deletion.** In the Factory and every project, the owner
 performs all file and directory deletions, including tracked removals through
 Git and worktree cleanup. When the owner says "merge" for a WO,
 the [merge step](#the-landing-protocol) may delete only two things of that WO:

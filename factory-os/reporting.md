@@ -1,11 +1,11 @@
 # Reporting to the owner
 
-> Last updated: 2026-12-01
+> Last updated: 2026-12-14
 
 ## TL;DR
 
 Use this guide when briefing the owner in chat, choosing how to deliver a
-report, or preparing the final HTML. The [orchestrator guide](orchestrator.md)
+report, or preparing the final HTML. The [Factory Manager guide](factory-manager.md)
 defines who handles owner communication. The [documentation guide](documentation.md#reports--where-agents-write-for-humans)
 defines where final reports are stored and indexed.
 
@@ -18,8 +18,8 @@ defines where final reports are stored and indexed.
 
 ## Reports
 
-- **Between the owner and orchestrator**, a **brief** is a chat message, such as a
-  question, answer, or update. A **report** is the artifact the orchestrator
+- **Between the owner and Factory Manager**, a **brief** is a chat message, such as a
+  question, answer, or update. A **report** is the artifact the Factory Manager
   presents for the owner to understand the work and decide. These meanings
   apply to that conversation. Agents choose their own terms for internal
   communication.
@@ -37,10 +37,10 @@ defines where final reports are stored and indexed.
   owner can follow and provide the context needed to judge each claim.
 - **Show the whole result in each review round.** Mark what changed and use
   whatever medium helps the owner judge it, such as a comparison, measurement,
-  image, or clip. The orchestrator reads the report and checks the rendered
+  image, or clip. The Factory Manager reads the report and checks the rendered
   result as the owner will see it, including on a phone when the owner uses one.
 - **Sort by who must act.** If work cannot continue without the owner's decision,
-  the orchestrator sends a brief and waits on the affected work. Other decisions
+  the Factory Manager sends a brief and waits on the affected work. Other decisions
   for the owner go at the top of the report. Resolve what is within the agent's
   authority and explain the resolution where it helps the owner.
 
