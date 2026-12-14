@@ -39,10 +39,12 @@ from the assumption that defects exist and is tasked with finding them.
 **Agent hierarchy.** Agents are spawned as a tree: an agent that spawns another is its
 **parent**, the spawned one its **child**. A parent manages its children's lifecycle and passes on
 the best result; it may let children explore broadly and collate them, and may spawn several
-independent critics. Communication is free; a matter for the owner reaches the owner through the
-FM. The reviewer is the one child
+independent critics. Communication is free, except into the blind: nothing reaches the reviewer
+except its brief and the evidence that brief names, and findings travel only through the review
+record. A matter for the owner reaches the owner through the FM. The reviewer is the one child
 that inherits nothing: it starts with a fresh context, whoever its parent is
-([`factory-manager.md`](factory-manager.md)).
+([`factory-manager.md`](factory-manager.md)). A reviewer lists on its `Read:` line any message it
+received.
 
 ### What the reviewer sees — and never sees
 

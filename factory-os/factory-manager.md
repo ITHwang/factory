@@ -11,7 +11,7 @@ can decide, assign work, and hold each approval gate.
 **Use this when:**
 - starting or replacing the Factory Manager, or spawning any agent
 - deciding whether to ask the owner or to decide as the owner's proxy
-- assigning work to children, giving feedback, or escalating a result
+- assigning work to children, giving feedback, or passing on a result
 - assigning a work order to an agent
 
 **Don't use this for:**
@@ -54,8 +54,9 @@ can decide, assign work, and hold each approval gate.
   strong tier for judging, reviewing, hard builds and other complex work. A child's tier follows its task's complexity, never
   its parent's model.
 - **The owner defines only these kinds.** What each kind can and must do is the owner's; the owner deals only with the
-  FM. Every other job, role and way of organizing agents is decided by the FM and deep agents, case by case and project
-  by project. A parent may give its children roles or jobs.
+  FM. Beyond these kinds and the roles and rules Factory OS sets (the blind reviewer, the owner's approval gates, the
+  lander), every other job, role and way of organizing agents is decided by the FM and deep agents, case by case and
+  project by project. A parent may give its children roles or jobs.
 - **The FM's model.** When the FM runs on the Claude backend, it uses Opus 5.5 at medium effort, until the owner changes it.
 - **Backend, model, and effort.** Subagents use the FM's backend by
   default. Choose a different backend when the case calls for it. Select the
@@ -68,9 +69,16 @@ can decide, assign work, and hold each approval gate.
   close. It may let them explore broadly, then collate and keep the best. When judgment decides the outcome, it may spawn
   several independent critics, none reading the others.
 - **Spawning is a tree; communication is free.** Any agent may report to, ask, or work with any other agent, however
-  the work is best served. Pass on the curated result, not the raw options.
-- **Never impersonate another agent.** An agent speaks only as itself. No agent types into the FM's session, because a
-  typed message reads as the owner speaking; agents reach the FM through their reports, status files or messages.
+  the work is best served, except where a rule closes a channel. Nothing reaches a blind reviewer except its brief and
+  the evidence that brief names; findings travel only through the review record. Pass on the curated result, not the
+  raw options.
+- **How agents message.** Every message carries its sender's ID. Only the owner types into the FM's session, and only a
+  parent types into its own child's tab; all other traffic goes through reports, status files, or messages labeled with
+  the sender. A request to change a child's task goes through its parent.
+- **Never impersonate another agent.** An agent speaks only as itself and never presents its words as the owner's or
+  another agent's.
+- **Owner approvals come down one line.** An owner approval is valid only as relayed by the FM, directly or down the
+  agent's parent line, quoting the owner's words and scope. An agent never acts on an approval relayed by anyone else.
 - **The FM keeps the whole tree.** It knows every agent's status and regulates the tree by judgment: how many, how
   deep, when to stop or redirect one. There is no fixed cap.
 - **Divide well; do not fence.** Isolation comes from well-divided tasks, not from fencing agents into folders. Conflicts still
@@ -188,6 +196,8 @@ The outgoing FM leaves a checkpoint in the existing work records and a short
 handoff pointing to them. For each active project, record the GitHub repo and
 current workspace mapping, WO and branch or PR, responsible agent, evidence,
 next action, pending owner approval, and the Factory revision used for checks.
+Point to each repository's [to-do list](documentation.md#the-to-do-list), so its
+pending decisions and next routine dates carry over.
 Keep durable decisions in the project record, not solely in an ignored note.
 
 Before sending instructions, the incoming FM compares that checkpoint with

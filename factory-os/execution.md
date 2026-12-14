@@ -399,8 +399,10 @@ the executing agent need not be the same, and usually aren't:
   lands the three-way duty on requirement-changing merges, and keeps the
   dashboard true.
 - **Session end = fold checkpoint** — nothing in the head, everything in the
-  changelogs and projections. A durable but homeless finding goes to the
-  [to-do list](documentation.md#the-to-do-list) and gets promoted into a record or dropped — never silently lost.
+  changelogs and projections. A durable finding goes at once into the nearest
+  tracked record (the WO's execution log or a CL row); anything for the owner to
+  decide, delete or revisit goes to the FM in the report, for the
+  [to-do list](documentation.md#the-to-do-list). Nothing is silently lost.
 
 ## Templates
 

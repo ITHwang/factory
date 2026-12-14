@@ -1,6 +1,6 @@
 # Documentation — the Factory OS data model
 
-> Last updated: 2026-12-18
+> Last updated: 2026-12-19
 
 ## TL;DR
 
@@ -433,23 +433,6 @@ docs root, and a finished BR's bundle moves to `docs/done/`:
 | `docs/deprecated/` | Retired process **law** (not records — records live on as WOs) | Banner-marked, kept for citation resolution only |
 | `output/` *(repo root)* | The repo's one Git-ignored output folder: artifacts the work produces, including the [to-do list](#the-to-do-list). A repo with several projects keeps a folder per project inside it (`output/<project>/`) | Not part of the record; nothing in `docs/` links into it. Anything worth keeping lives here; any other ignored file in a worktree goes with the worktree at the merge |
 
-### The to-do list
-
-Each repository keeps one working list, `output/todo.md`, at the root of its
-Git-ignored output folder (one per repository, even with several projects). It
-is never committed, so it never makes the main checkout dirty. The FM keeps it
-current; each entry is one line: the date, the item, and why.
-
-| Section | Holds |
-|---|---|
-| **Delete** | What the owner can remove: where it is, and why ([owner-only deletion](landing.md#post-merge-cleanup)) |
-| **Decide** | What waits on the owner's decision or action |
-| **Later** | What is put off, with the reason and when to revisit it |
-| **Routine** | What comes back on a schedule, with when |
-
-Nothing durable lives only here: a finding worth keeping is promoted into a
-record (a CL row, a work order, a permanent doc), then its line goes.
-
 - **Entrypoints**: every folder that needs explaining has a `README.md`, governed by
   the reading-spine law (next section; the former "root README carries the full
   entrypoint DAG" clause is superseded).
@@ -465,6 +448,31 @@ record (a CL row, a work order, a permanent doc), then its line goes.
   subproject-local `docs/` folders**; a projection specific to a subproject is namespaced
   *inside* the tree (e.g. `docs/permanent/frontend/`). Cohesion is at **project** scope,
   so a cold reader has exactly one tree to read.
+
+### The to-do list
+
+Each repository keeps one working list: `output/todo.md` at the root of the main
+checkout's Git-ignored output folder (one per repository, even with several
+projects). It is never committed, so it never makes the main checkout dirty.
+**Only the FM writes it.** Other agents, a worktree's agents included, send their
+items to the FM in their reports; a list inside a worktree's `output/` is never
+read, because the merge moves that folder aside. Each entry is one line: the
+date, the item, and why.
+
+| Section | Holds |
+|---|---|
+| **Delete** | What the owner can remove: where it is, and why ([owner-only deletion](landing.md#post-merge-cleanup)) |
+| **Decide** | What waits on the owner's decision or action |
+| **Later** | What is put off, with the reason and when to revisit it |
+| **Routine** | The next due date of a routine whose rule lives in a record |
+
+Nothing durable lives only here. A finding worth keeping goes at once into the
+nearest tracked record (the open work order's execution log, a CL row, a
+permanent doc); the list holds at most a one-line pointer to it. A routine's
+rule lives in a record; its line here holds only when it is next due.
+
+A project that still tracks the former `docs/fleeting/` promotes each note into a
+record or a to-do line, then lists the folder under **Delete** for the owner.
 
 ### Reports — where agents write for humans
 
