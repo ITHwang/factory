@@ -1,10 +1,10 @@
 # Factory OS — one data model, three loops
 
-> Last updated: 2026-12-01
+> Last updated: 2026-12-14
 
 ## What this is
 
-**Factory OS** is an operating system for software projects that are built and
+**Factory OS** is an operating model for projects that are built and
 maintained by AI agents under human direction. It answers one question:
 
 > *How does a project stay **understandable, auditable, and safely evolvable** when
@@ -26,7 +26,7 @@ The answer has two parts:
 | **Execution** | [`execution.md`](execution.md) | The event axis: BR lifecycle, FRs, WOs, changelogs | **Scope drift** — work without provenance, handoffs that lose intent |
 | **Verification** | [`execution.md`](execution.md#active-the-wo-loop) | The project's tests, static analysis, and other checks, run locally or in CI/CD. [Orbit engineering](orbit-engineering.md) is one approach. | **False-green jumps** — regressions promoted because the gate wasn't sound |
 
-See [SF terminology](../terminology.md) for the definitions of
+See [Factory terminology](../terminology.md) for the definitions of
 [verification](../terminology.md#verification) and
 [guardrails](../terminology.md#guardrails).
 
@@ -146,29 +146,14 @@ direction and acceptance, never how many cars run at once: that is the BR's DAG'
 
 ## Two archives — where this folder sits
 
-A factory keeps two distinct archives, and so does a repo running Factory OS:
+The central Factory checkout holds the operating rules, guides and shared
+tools. Each project owns its own `docs/`: BRs, FRs, WOs and changelogs on the
+event axis, and current truth in `permanent/` on the state axis. Projects
+refer to the central Factory without embedding it as a Git submodule.
+Generalize lessons before contributing them to the Factory.
 
-```text
-  software-factory/            docs/
-  (this repo, embedded as      (each project's own)
-   a submodule per project)
-  ┌─────────────────────┐      ┌──────────────────────────────┐
-  │ THE FACTORY'S OWN   │      │ THE PRODUCT'S RECORDS        │
-  │ MANUAL (SOP)        │      │                              │
-  │                     │      │  event axis   state axis     │
-  │ · this folder       │      │  (BR/FR/CL,   (permanent/ =  │
-  │ · how we work,      │      │   WOs —        projections   │
-  │   at any plant      │      │   append-only) — in-place)   │
-  └─────────────────────┘      └──────────────────────────────┘
-         maturation ▲                    ▲
-         (kaizen)   │                    │ every change cites its
-   plant → corporate│standard           │ event-axis provenance
-```
-
-This folder is part of the factory's manual: process, not product. This repo **is**
-the corporate standard — each consuming project (a "plant") embeds it and runs under
-its law. Improvements proven in a plant by application flow back here through PRs;
-the mechanics of that loop are defined in [`how-to-use.md`](../how-to-use.md).
+See the [setup and verification guide](../how-to-use.md) for mapping a project
+to its Herdr workspace and GitHub repository, and for applying Factory updates.
 
 ## One full lifecycle, end to end
 
@@ -248,8 +233,7 @@ Two properties make this agent-automatable rather than merely tidy:
    vocabulary.
 3. [`execution.md`](execution.md) — how BRs, FRs, and WOs actually run day to day.
 4. [`orbit-engineering.md`](orbit-engineering.md) — one way to verify and promote across environments.
-5. [`orchestrator.md`](orchestrator.md) — how one orchestrator agent works for the owner and runs a
-   tree of agents.
+5. [`factory-manager.md`](factory-manager.md) — how one Factory Manager coordinates the Factory and project workspaces.
 6. [`review.md`](review.md) — how to set the blind, run review rounds, and record findings.
 7. [`landing.md`](landing.md) — how to prepare, push, merge, and clean up a change.
 8. [`reporting.md`](reporting.md) — how to brief the owner and deliver reports.

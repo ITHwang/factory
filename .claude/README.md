@@ -1,17 +1,77 @@
-# Claude Code project settings
+# Claude Code settings
 
-> Last updated: 2026-12-09
+> Last updated: 2026-12-14
 
-[`settings.json`](settings.json) contains the Claude Code settings shared by
-this repository. Each setting supports an SF rule. The `rm` deny rule is an
-example of a guardrail that restricts what an agent can do. A Claude Code
-session reads only the project root's `.claude/`, never a submodule's, so each
-plant copies these settings into its own, with its own path to the merge script
-([Embedding the standard](../how-to-use.md#embedding-the-standard-one-time-per-plant)).
+## TL;DR
 
-| Setting | Why it is set | SF rule |
-|---|---|---|
-| `attribution.sessionUrl: false` | Keeps Claude Code from adding private session links to commit messages and PR descriptions. | [Attribution before the first commit](../factory-os/landing.md#the-landing-protocol) |
-| `permissions.deny: ["Bash(rm:*)"]` | Blocks direct `rm` commands through Claude Code's Bash tool. The owner handles file deletion. List cleanup candidates in the ignored `output/cleanup.md` or the project's configured output folder. Other tools still need to follow the same rule. | [Owner-only deletion and cleanup](../factory-os/landing.md#post-merge-cleanup) |
-| `permissions.deny: ["Bash(git worktree remove:*)", "Bash(git -C * worktree remove:*)"]` | Blocks removing a worktree by hand, with or without `--force`. A worktree is removed only by the [merge script](../scripts/README.md#merge-script), which first saves its root output directory into the main checkout's output folder; removed by hand, it would be deleted without a warning. | [The merge step](../factory-os/landing.md#the-landing-protocol) |
-| `permissions.allow: ["Bash(python3 -I scripts/merge_wo.py:*)"]` | Lets an agent run the [merge script](../scripts/README.md#merge-script) on the owner's "merge" word without a permission prompt. The script is the only way a worktree is removed, after it saves the worktree's root output directory, and it stops unless it runs from the main checkout on the PR's base branch, the PR is open, the worktree holds the PR's head commit and nothing in it is uncommitted or untracked. The rule cannot check the owner's word: an agent runs the script only on "merge". The rule covers only Python's isolated mode (`-I`), with any arguments, `--dry-run` included; any other form still asks. In a plant the path is `software-factory/scripts/merge_wo.py`. | [The merge step](../factory-os/landing.md#the-landing-protocol) |
+Use two layers: `~/.claude/settings.json` for shared rules and each repository's
+`.claude/settings.json` for its additions, including the Factory repository.
+The user layer is configured by the owner during
+[Factory Initialization](../how-to-use.md#factory-initialization).
+The Factory's [repository settings](settings.json) retain existing protection
+during rollout; they do not grant repository-local permissions for shared tools.
+
+**Use this when:** setting up or verifying either Claude Code settings layer.
+
+**Don't use this for:** granting approval to publish or merge; follow
+[owner approvals](../factory-os/execution.md#owner-approvals).
+
+## Table of Contents
+
+- [Shared settings](#shared-settings)
+- [Verify the effective rules](#verify-the-effective-rules)
+
+## Shared settings
+
+Merge the shared rules into the existing user settings; do not replace unrelated
+settings. The FM sets and verifies only the entries this guide lists; the rest of
+the user file belongs to the owner. Keep session URL attribution off and retain the shared restrictions on
+direct deletion and worktree removal. Repository entries may retain an existing
+restriction until the equivalent shared behavior is verified.
+
+Authorize each current shared tool separately: `hygiene.py` is callable by any
+agent at any time; `merge_wo.py` is callable by any agent but must only be used
+for an actual merge after the owner approves that specific PR's merge. There
+are no FM-only tools today. A Claude permission match does not itself verify
+owner approval, and push approval alone never authorizes merge.
+
+Use the trusted absolute script paths resolved from `FACTORY_ROOT` in local
+settings, plus one rule that lets any agent read `FACTORY_ROOT`. Start with the
+following, replacing `<FACTORY_ROOT>` locally with the actual absolute path:
+
+```json
+{
+  "attribution": { "sessionUrl": false },
+  "permissions": {
+    "allow": [
+      "Bash(uv run <FACTORY_ROOT>/scripts/hygiene.py *)",
+      "Bash(uv run <FACTORY_ROOT>/scripts/merge_wo.py *)",
+      "Bash(printenv FACTORY_ROOT)"
+    ],
+    "deny": [
+      "Bash(rm:*)",
+      "Bash(git worktree remove:*)",
+      "Bash(git -C * worktree remove:*)"
+    ]
+  }
+}
+```
+
+The example is a local template, not a literal settings file. Do not commit
+machine paths, allow all `uv` or Bash commands, or allow the same script name at
+any path. The scripts are maintained in the Factory clone, not copied into
+Claude's configuration directory. A repository's script with the same name
+does not acquire shared-tool permissions.
+
+## Verify the effective rules
+
+Inspect both layers. A `deny` or `ask` can take precedence over an `allow`.
+Run `printenv FACTORY_ROOT` and both tools with `--help`, by absolute path, in
+the FM session and a real project worker tab, and confirm no prompt appears. A
+command that contains `$FACTORY_ROOT` is never matched: Claude Code refuses to
+pre-approve a command with a variable in it, so agents always type the
+absolute path. Check the restrictions in the effective permission
+view; do not test them by deleting actual files. A missed match is a setup
+failure, not a reason to widen the allowlist.
+
+See also: [Claude Code permission rules](https://code.claude.com/docs/en/permissions).

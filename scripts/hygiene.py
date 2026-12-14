@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# /// script
+# dependencies = []
+# ///
 """Check the content and metadata a Git branch would publish."""
 
 import argparse

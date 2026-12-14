@@ -1,6 +1,6 @@
 # Execution — running BRs, FRs, and Work Orders
 
-> Last updated: 2026-12-08
+> Last updated: 2026-12-14
 
 ## TL;DR
 
@@ -99,7 +99,7 @@ The BR's working state. Repeat per work item:
   progress. Work orders follow that process. [Orbit
   engineering](orbit-engineering.md) is one way to organize those checks.
   The **[review loop](review.md#adversarial-blind-review)** runs before landing. The
-  orchestrator handles the [normal approvals](#owner-approvals) and brings the
+  Factory Manager handles the [normal approvals](#owner-approvals) and brings the
   owner any specific decision that needs them.
 - **The owner confirms implementation before the first commit.** From mint
   through implementation, keep the WO's changes uncommitted. Once the owner
@@ -341,13 +341,13 @@ node. Five rules keep it sane:
     present, to the main checkout's `output/worktrees/<branch>/`;
     if that destination already exists, stop and ask the owner. Other ignored files (caches, for example) go with the worktree. Then the
     worktree is removed with `git worktree remove`, without `--force`, at the merge.
-    The command deletes ignored files without a warning. SF's
+    The command deletes ignored files without a warning. The Factory's
     [merge script](../scripts/README.md#merge-script) does both, in this order.
   - The main checkout ignores the worktree folder.
 
 ## Owner approvals
 
-Normal work has four owner approvals. The orchestrator handles these with the
+Normal work has four owner approvals. The Factory Manager handles these with the
 owner and briefs them whenever a decision needs their judgment.
 
 | Approval | What the owner decides |
@@ -368,7 +368,7 @@ owner and briefs them whenever a decision needs their judgment.
 
 The blind reviewer gives the verdict. When the reviewer approves, landing
 preparation can start. If an issue at any phase needs the owner's decision or
-approval, the orchestrator sends a brief with the facts and asks directly.
+approval, the Factory Manager sends a brief with the facts and asks directly.
 Pause the affected work until the owner decides.
 
 When a work order spans a submodule and superproject, use one implementation
@@ -376,8 +376,8 @@ confirmation and one blind review, with a separate diff and hygiene check
 for each repository. Land the innermost submodule first. After its approved
 push and merge, the superproject can pin the published submodule commit and
 proceed through its own push and merge approvals. The work order, review
-record, and CL rows live in the superproject. Software Factory's own submodule
-workflow is defined in [how-to-use.md](../how-to-use.md).
+record, and CL rows live in the superproject. The central Factory itself is not a project
+submodule; see [the update guide](../how-to-use.md#factory-updates).
 
 ## Agent handoff
 

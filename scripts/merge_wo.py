@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""Merge a work order's PR the Software Factory way, leaving nothing behind.
+# /// script
+# dependencies = []
+# ///
+"""Merge a work order's PR under The Factory's landing protocol, leaving nothing behind.
 
-Run from the main checkout's root, on the owner's "merge" word:
+Run from the main checkout's root. An actual merge needs the owner's
+approval for this PR:
 
-    python3 -I software-factory/scripts/merge_wo.py <PR-number> <worktree-path> [--dry-run]
+    uv run <FACTORY_ROOT>/scripts/merge_wo.py <PR-number> <worktree-path> [--dry-run]
 
 In order, and it stops at the first problem:
   1. Checks: the PR is open; the main checkout is on the PR's base branch; the

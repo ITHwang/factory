@@ -1,15 +1,23 @@
 # Shared scripts
 
-> Last updated: 2026-12-09
+> Last updated: 2026-12-14
 
-Software Factory tracks shared tools here. Projects run the version in their
-pinned SF submodule. Each tool documents its dependencies, inputs, and exit
-codes so it can run from a fresh checkout, locally or in CI.
+The Factory keeps one copy of each shared tool here. `FACTORY_ROOT` names the
+absolute path of the trusted Factory checkout; the FM sets it during
+[Factory Initialization](../how-to-use.md#factory-initialization) and is the only
+agent that changes it. Any agent may read it with `printenv FACTORY_ROOT`.
 
-Run each Python tool with `python3 -I`, Python's isolated mode: the script's
-folder and the current folder are not on the import path, `PYTHON*`
-environment variables are ignored and user site packages are left out, so a
-stray file cannot shadow a module the tool imports.
+Run a tool by its absolute path, from any repository, without changing into the
+Factory checkout. The FM writes each tool command into the agent's brief with the
+path already resolved. In the commands below, `<FACTORY_ROOT>` stands for that
+absolute path. Never type `$FACTORY_ROOT` in a command: Claude Code cannot check a
+command that contains a variable, so it will not match the allow rules.
+
+Run Python tools with `uv run`. Single-file tools declare dependencies inline
+(PEP 723); a larger tool can own a package and lockfile under its own directory.
+There is no root Python application or shared Python environment. The external
+`git` and `gh` commands still come from the caller's environment.
+Run shared shell scripts with Bash and make it explicit in the shebang.
 
 ## Hygiene checker
 
@@ -17,11 +25,11 @@ stray file cannot shadow a module the tool imports.
 a consuming project's root, run:
 
 ```sh
-python3 -I software-factory/scripts/hygiene.py --base origin/main \
+uv run <FACTORY_ROOT>/scripts/hygiene.py --base origin/main \
   --pr-title output/pr-title.txt --pr-body output/pr-body.md
 ```
 
-In the standalone SF checkout, use `scripts/hygiene.py`. Pass the intended
+Use the same path from the Factory checkout. Pass the intended
 PR base and use `--tip` if publishing a commit other than `HEAD`. Use
 `--repo` when calling it from outside the repository being checked. CI needs
 the Git history for the full range being pushed. Supply the exact drafted PR
@@ -46,16 +54,14 @@ without printing their values.
 GitHub CLI and the Python 3 standard library. From the main checkout's root:
 
 ```sh
-python3 -I software-factory/scripts/merge_wo.py <PR-number> <worktree-path> --dry-run
-python3 -I software-factory/scripts/merge_wo.py <PR-number> <worktree-path>
+uv run <FACTORY_ROOT>/scripts/merge_wo.py <PR-number> <worktree-path> --dry-run
+uv run <FACTORY_ROOT>/scripts/merge_wo.py <PR-number> <worktree-path>
 ```
 
-SF's [`.claude/settings.json`](../.claude/settings.json) allows the merge script in
-this `-I` form: `Bash(python3 -I scripts/merge_wo.py:*)` for SF's own checkout,
-where the path is `scripts/merge_wo.py`. Each plant copies the rule with its own
-path, `Bash(python3 -I software-factory/scripts/merge_wo.py:*)`
-([Embedding the standard](../how-to-use.md#embedding-the-standard-one-time-per-plant));
-[`.claude/README.md`](../.claude/README.md) says why.
+Both tools use the common [Claude Code settings](../.claude/README.md).
+An agent can run hygiene at any time. It can execute an actual
+`merge_wo.py` merge only after the owner explicitly approves the specific PR
+for merge; an allow rule or push approval is not enough.
 
 In order, stopping at the first problem:
 
@@ -93,10 +99,10 @@ ignored output and use the standard library where it covers the job.
 Check in a regression test for each rule whose failure would otherwise
 go unnoticed. Run the same test locally and in CI.
 
-From the SF root:
+From the Factory root:
 
 ```sh
-python3 -I -B -m unittest discover -s scripts/tests -v
+uv run python -m unittest discover -s scripts/tests
 ```
 
 The hygiene tests build independent fixture repositories in
@@ -106,7 +112,5 @@ local Git repositories in `output/merge-sync-tests/`.
 
 ## Shell scripts
 
-Use POSIX `sh` (`#!/bin/sh`) by default for shared shell scripts. Use Bash or
-Zsh when a script needs features specific to that shell. Name the interpreter
-in the shebang and document it as a dependency. Use portable command options
-and test with the declared interpreter on the platforms the script supports.
+Use `#!/usr/bin/env bash` and document any external commands and minimum
+versions needed. Test the tool under Bash on its supported hosts.

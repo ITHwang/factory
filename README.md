@@ -1,27 +1,28 @@
-# software-factory
+# The Factory
 
-> Last updated: 2026-12-01 · owner: ITHwang · status: live standard · license: [LICENSE](LICENSE)
+> Last updated: 2026-12-14 · license: [LICENSE](LICENSE)
 
-The **corporate standard** for how software projects are run: a project-agnostic
-body of law and reference guides for projects built and maintained by AI agents
-under human direction.
+The Factory is the central operating model and toolkit for projects run under
+human direction. One **Factory Manager (FM)** works from the Factory Herdr
+workspace and coordinates the Factory and its projects.
 
-Two definitions carry the whole model: this repo is the **standard**; a consuming
-project is a **plant**. Plants embed this repo as a git submodule, work under its
-law, and send proven improvements back here through PRs.
+A **project** is an operating scope mapped to one Herdr workspace and one GitHub
+repository. The workspace can be recreated without creating a new project.
+Projects keep their own repositories, records, and checks. The Factory
+checkout can sit beside them; projects use its shared tools by absolute path, found through
+`FACTORY_ROOT`, without embedding it as a Git submodule.
 
-All content is **English-only and project-agnostic** — nothing here may reference
-any specific consuming project or its details (the full contribution law lives in
-[`how-to-use.md`](how-to-use.md)).
+This repository is English-only and project-agnostic. See the
+[contribution law](how-to-use.md#contribution-law).
 
 ## Map
 
 | Path | What it holds |
 |---|---|
-| [`how-to-use.md`](how-to-use.md) | How plants embed, sync, and contribute to this repo — the submodule workflow and the contribution law. Binding for agents working in a plant. |
+| [`how-to-use.md`](how-to-use.md) | Factory and Project Initialization, verification after changes, and central updates. |
 | [`documentation-guidelines.md`](documentation-guidelines.md) | Format law for every reference doc in this repo |
-| [`terminology.md`](terminology.md) | Definitions of terms used across Software Factory |
-| [`factory-os/`](factory-os/README.md) | **Factory OS** — the project operating system: one data model, three loops (documentation · execution · verification) |
+| [`terminology.md`](terminology.md) | Factory, Project, Factory Manager, and verification terms |
+| [`factory-os/`](factory-os/README.md) | **Factory OS** — the operating model for projects: one data model, three loops (documentation · execution · verification) |
 | [`scripts/`](scripts/README.md) | Shared verification tools and their regression checks |
 | [`common/`](common/) | Cross-language engineering guides (coding guidelines, agent automation on AWS/GCP, browser harnesses, …) |
 | [`py/`](py/README.md) · [`rs/`](rs/) · [`ts/`](ts/) | Language-specific references |
