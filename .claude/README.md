@@ -51,8 +51,8 @@ following, replacing `<FACTORY_ROOT>` locally with the actual absolute path:
     ],
     "deny": [
       "Bash(rm:*)",
-      "Bash(git worktree remove:*)",
-      "Bash(git -C * worktree remove:*)"
+      "Bash(git worktree remove*)",
+      "Bash(git * worktree remove*)"
     ]
   }
 }
@@ -63,6 +63,12 @@ machine paths, allow all `uv` or Bash commands, or allow the same script name at
 any path. The scripts are maintained in the Factory clone, not copied into
 Claude's configuration directory. A repository's script with the same name
 does not acquire shared-tool permissions.
+
+The two `git` denies block a worktree removal typed plainly or with any options
+in front, such as `-C <path>`. Never mix `*` with the `:*` ending in one rule:
+Claude Code reads such a rule as literal text, so it never matches. Deny rules
+catch the plain forms only; the owner-only deletion rule still holds for every
+other way to delete.
 
 ## Verify the effective rules
 

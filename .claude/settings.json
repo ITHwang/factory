@@ -3,6 +3,6 @@
     "sessionUrl": false
   },
   "permissions": {
-    "deny": ["Bash(rm:*)", "Bash(git worktree remove:*)", "Bash(git -C * worktree remove:*)"]
+    "deny": ["Bash(rm:*)", "Bash(git worktree remove*)", "Bash(git * worktree remove*)"]
   }
 }
