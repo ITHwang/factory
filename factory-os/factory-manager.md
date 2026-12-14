@@ -53,6 +53,9 @@ can decide, assign work, and hold each approval gate.
 - **Three kinds of agent.** The **FM**; **flash agents**, a cheap tier for simple, ordinary work; **deep agents**, a
   strong tier for judging, reviewing, hard builds and other complex work. A child's tier follows its task's complexity, never
   its parent's model.
+- **The owner defines only these kinds.** What each kind can and must do is the owner's; the owner deals only with the
+  FM. Every other job, role and way of organizing agents is decided by the FM and deep agents, case by case and project
+  by project. A parent may give its children roles or jobs.
 - **The FM's model.** When the FM runs on the Claude backend, it uses Opus 5.5 at medium effort, until the owner changes it.
 - **Backend, model, and effort.** Subagents use the FM's backend by
   default. Choose a different backend when the case calls for it. Select the
@@ -64,12 +67,14 @@ can decide, assign work, and hold each approval gate.
 - **A parent manages its children, and only its own.** It owns their lifecycle: spawn, brief, feedback loops back and forth,
   close. It may let them explore broadly, then collate and keep the best. When judgment decides the outcome, it may spawn
   several independent critics, none reading the others.
-- **Every agent escalates its best result to its parent** — the curated result, not the raw options.
+- **Spawning is a tree; communication is free.** Any agent may report to, ask, or work with any other agent, however
+  the work is best served. Pass on the curated result, not the raw options.
+- **Never impersonate another agent.** An agent speaks only as itself. No agent types into the FM's session, because a
+  typed message reads as the owner speaking; agents reach the FM through their reports, status files or messages.
 - **The FM keeps the whole tree.** It knows every agent's status and regulates the tree by judgment: how many, how
   deep, when to stop or redirect one. There is no fixed cap.
 - **Divide well; do not fence.** Isolation comes from well-divided tasks, not from fencing agents into folders. Conflicts still
-  happen: escalate early — a child tells its parent, a parent tells the FM. No agent types into the FM's
-  session, because a typed message reads as the owner speaking; agents escalate through their report and status files.
+  happen: raise them early with whoever can resolve them, the FM included.
 - **Every rule binds every agent, at every level.**
 
 ## Briefs
@@ -147,7 +152,7 @@ needed before the owner confirms the result.
   default and choose the reviewer's model and reasoning effort for the case.
   It relays every verdict
   verbatim. A finding that would change an owner ruling holds
-  the loop and goes up the tree to the owner (the escalation exception).
+  the loop and goes to the owner through the FM (the escalation exception).
 - **Two proposal reports, one for mint and one for push**, each written in the project's ignored output folder and never
   committed. The **mint proposal report** is read at the mint gate; on the owner's yes it becomes the work order. The
   **push proposal report** is read at the push gate; it shows the commit messages and the PR's title and description as

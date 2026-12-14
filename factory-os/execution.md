@@ -399,8 +399,8 @@ the executing agent need not be the same, and usually aren't:
   lands the three-way duty on requirement-changing merges, and keeps the
   dashboard true.
 - **Session end = fold checkpoint** — nothing in the head, everything in the
-  changelogs and projections. A durable but homeless finding goes to fleeting
-  notes and gets promoted or expired — never silently lost.
+  changelogs and projections. A durable but homeless finding goes to the
+  [to-do list](documentation.md#the-to-do-list) and gets promoted into a record or dropped — never silently lost.
 
 ## Templates
 

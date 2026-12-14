@@ -36,10 +36,11 @@ from the assumption that defects exist and is tasked with finding them.
 | reviewer | an isolated agent, fresh context | find defects · hygiene sweep · verdict |
 | owner | the human | [approve mint, implementation, push, and merge](execution.md#owner-approvals) · decide escalated matters |
 
-**Agent hierarchy.** A project may run its agents as a tree: an agent that spawns another is its
-**parent**, the spawned one its **child**. A parent manages its children's lifecycle and passes only
-the best result up; it may let children explore broadly and collate them, and may spawn several
-independent critics. Escalation follows the tree up to the owner. The reviewer is the one child
+**Agent hierarchy.** Agents are spawned as a tree: an agent that spawns another is its
+**parent**, the spawned one its **child**. A parent manages its children's lifecycle and passes on
+the best result; it may let children explore broadly and collate them, and may spawn several
+independent critics. Communication is free; a matter for the owner reaches the owner through the
+FM. The reviewer is the one child
 that inherits nothing: it starts with a fresh context, whoever its parent is
 ([`factory-manager.md`](factory-manager.md)).
 
