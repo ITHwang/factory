@@ -64,11 +64,15 @@ any path. The scripts are maintained in the Factory clone, not copied into
 Claude's configuration directory. A repository's script with the same name
 does not acquire shared-tool permissions.
 
-The two `git` denies block a worktree removal typed plainly or with any options
-in front, such as `-C <path>`. Never mix `*` with the `:*` ending in one rule:
-Claude Code reads such a rule as literal text, so it never matches. Deny rules
-catch the plain forms only; the owner-only deletion rule still holds for every
-other way to delete.
+The two `git` denies block a worktree removal typed with no options or with
+any options before `worktree`, such as `-C <path>` or `-c key=value`. The second
+also blocks any git command whose text contains ` worktree remove`, such as a
+commit message; reword it or use `git commit -F <file>`. Never mix `*` with the
+`:*` ending in one rule: Claude Code reads such a rule as literal text, so it
+never matches. Deny rules catch only commands typed directly; a wrapper such as
+`sh -c` or a script can get past them. The
+[owner-only deletion rule](../factory-os/landing.md#post-merge-cleanup) still
+holds for every way to delete.
 
 ## Verify the effective rules
 
