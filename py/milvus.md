@@ -1,6 +1,6 @@
 # Milvus Vector Database
 
-> Last updated: 2026-05-14
+> Last updated: 2026-12-14
 
 ## TL;DR
 
@@ -110,11 +110,11 @@ Pymilvus async client wrapping a single long-lived connection to a Milvus cluste
 ```
 
 #### Constraints
-- Must not be reached by routes or services directly. The `MilvusDocumentRetriever` and `MilvusDocumentIndexer` adapters hold it; routes depend on the `DocumentRetriever` or `DocumentIndexer` port via a service. See [`./python-backend-architecture.md#services-and-fastapi`](./python-backend-architecture.md#services-and-fastapi) for the route-handler DI rule.
+- Must not be reached by routes or services directly. The `MilvusDocumentRetriever` and `MilvusDocumentIndexer` adapters hold it; routes depend on the `DocumentRetriever` or `DocumentIndexer` port via a service. See [`./py-backend-architecture.md#services-and-fastapi`](./py-backend-architecture.md#services-and-fastapi) for the route-handler DI rule.
 - Must not be shared across processes (each process owns its own connection).
 - Must not be torn down inside request scope.
 
-Container wiring (the `AsyncMilvusClient` `Resource` + two adapters) lives in [./dependency-injector.md#milvus](./dependency-injector.md#milvus).
+Container wiring (the `AsyncMilvusClient` `Resource` + two adapters) follows the archetypes in [./dependency-injector.md#typical-container-patterns](./dependency-injector.md#typical-container-patterns).
 
 Routes depend on a service that holds the `DocumentRetriever` or `DocumentIndexer` port — never on `AsyncMilvusClient` directly. The container wires the SDK client as a singleton `Resource` and injects it into both `MilvusDocumentRetriever` and `MilvusDocumentIndexer`; services depend on whichever port they need. The Resource provider guarantees `client.close()` runs even when the app crashes during startup.
 
@@ -373,7 +373,7 @@ Soft-delete pattern beats hard delete when the same rows churn many times per da
 
 ## DocumentRetriever And DocumentIndexer Ports
 
-Define two ports so application code speaks in document-indexing and document-retrieval use cases, not Milvus collections and filter expressions. The retriever is consumed by search-side services; the indexer is consumed by ingestion-side workers. Most services need only one of the two, so splitting prevents the write surface from leaking into search paths. See [`./python-backend-architecture.md#naming-ports`](./python-backend-architecture.md#naming-ports) for the CQRS-style port-split convention.
+Define two ports so application code speaks in document-indexing and document-retrieval use cases, not Milvus collections and filter expressions. The retriever is consumed by search-side services; the indexer is consumed by ingestion-side workers. Most services need only one of the two, so splitting prevents the write surface from leaking into search paths. See [`./py-backend-architecture.md#naming-ports`](./py-backend-architecture.md#naming-ports) for the CQRS-style port-split convention.
 
 ```python
 from dataclasses import dataclass

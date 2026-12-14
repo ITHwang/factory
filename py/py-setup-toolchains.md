@@ -1,6 +1,6 @@
 # Python Toolchain Setup
 
-> Last updated: 2026-05-14
+> Last updated: 2026-12-14
 
 ## TL;DR
 
@@ -14,7 +14,7 @@ How to wire ruff (lint + format), mypy (typecheck), pre-commit (git hooks), and 
 **Don't use this for:**
 - installing the Python runtime / setting up `uv` itself → `./py-setup-environments.md`
 - language-level conventions (version, framework choices) → `./README.md`
-- API test patterns → `./python-tests.md`
+- API test patterns → `./py-tests.md`
 
 ## Table of Contents
 

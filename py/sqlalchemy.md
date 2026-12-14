@@ -1,23 +1,23 @@
 # SQLAlchemy: Pragmatic Persistence
 
-> Last updated: 2026-05-14
+> Last updated: 2026-12-14
 
 ## TL;DR
 
 How to build a SQL-first async persistence layer: SQLAlchemy 2.x as infrastructure (engine, sessions, schema metadata, Alembic), raw SQL via `text()` as the application query interface, a `SqlMapper` for function-name validation, and a request-scoped `RDBClient` that just executes raw SQL.
 
-Layer responsibilities live in [./python-backend-architecture.md](./python-backend-architecture.md); this doc is the persistence-layer specialization.
+Layer responsibilities live in [./py-backend-architecture.md](./py-backend-architecture.md); this doc is the persistence-layer specialization.
 
 **Use this when:**
 - the team wants explicit SQL with bound parameters, not an ORM query builder
 - you need Alembic migrations driven by schema-metadata-only ORM models
 - you need async Postgres access with a request-scoped session
-- you've already read [./python-backend-architecture.md](./python-backend-architecture.md) for the ports/adapters baseline
+- you've already read [./py-backend-architecture.md](./py-backend-architecture.md) for the ports/adapters baseline
 
 **Don't use this for:**
 - vector similarity search → `./milvus.md`
-- object storage → `./s3-client.md`
-- caching layer → `./cache.md`
+- object storage → `./py-aws-s3.md`
+- caching layer → `./py-cache.md`
 
 This guide is async-first. There is no sync variant.
 
@@ -264,7 +264,7 @@ The split is deliberate:
 - **FastAPI dependency** owns the strict request-scoped session + `RDBClient` and
   the request-lifecycle commit/rollback.
 
-Container wiring (engine + session_factory + the `get_rdb_client` FastAPI dependency) lives in [./dependency-injector.md#sqlalchemy](./dependency-injector.md#sqlalchemy). This section explains the architectural shape; that section is the canonical code.
+Container wiring (engine + session_factory + the `get_rdb_client` FastAPI dependency) follows the archetypes in [./dependency-injector.md#typical-container-patterns](./dependency-injector.md#typical-container-patterns). This section explains the architectural shape; that section is the canonical code.
 
 `expire_on_commit=False` on the sessionmaker is **load-bearing** — without it, attribute access
 after `commit()` triggers an implicit refresh that raises `MissingGreenlet`
@@ -298,7 +298,7 @@ A correct route receives `rdb` via `Depends(get_rdb_client)` and a service via `
 What's still banned: route code that imports `AsyncSession` and runs queries.
 The HTTP layer composes infrastructure via `Depends`; it does not query.
 
-See also: [./python-backend-architecture.md#services-and-fastapi](./python-backend-architecture.md#services-and-fastapi), [SQLAlchemy asyncio extension](https://docs.sqlalchemy.org/en/20/orm/extensions/asyncio.html), [SQLAlchemy PostgreSQL dialect](https://docs.sqlalchemy.org/en/20/dialects/postgresql.html), [asyncpg](https://magicstack.github.io/asyncpg/current/).
+See also: [./py-backend-architecture.md#services-and-fastapi](./py-backend-architecture.md#services-and-fastapi), [SQLAlchemy asyncio extension](https://docs.sqlalchemy.org/en/20/orm/extensions/asyncio.html), [SQLAlchemy PostgreSQL dialect](https://docs.sqlalchemy.org/en/20/dialects/postgresql.html), [asyncpg](https://magicstack.github.io/asyncpg/current/).
 
 ## The RDBClient
 
@@ -731,7 +731,7 @@ not at `RDBClient`. A `MockUserRepository` is overridden into the container,
 and the route handler exercises the full stack (FastAPI → service → mock
 repository) without touching a real database. We use `Mock*` rather than
 `Fake*` to match the test-double convention from
-[./python-backend-architecture.md](./python-backend-architecture.md) — a mock
+[./py-backend-architecture.md](./py-backend-architecture.md) — a mock
 is just another adapter, useful only in tests, and the name matches the
 stdlib `unittest.mock` vocabulary.
 
@@ -819,14 +819,14 @@ The pattern is defined as much by what it forbids as by what it embraces:
    DTOs as method args. `Depends`, `Request`, `HTTPException` belong in
    routes. A service signature with `Depends(...)` defaults or a service
    body that raises `HTTPException` is the boundary breaking down. See
-   [./python-backend-architecture.md](./python-backend-architecture.md).
+   [./py-backend-architecture.md](./py-backend-architecture.md).
 
 ## See Also
 
-- [./python-backend-architecture.md](./python-backend-architecture.md) — ports/adapters baseline and layer responsibilities.
+- [./py-backend-architecture.md](./py-backend-architecture.md) — ports/adapters baseline and layer responsibilities.
 - [./dependency-injector.md](./dependency-injector.md) — DI container wiring (engine, sessionmaker, services).
 - [./milvus.md](./milvus.md) — vector similarity search (different storage; same adapter pattern).
-- [./s3-client.md](./s3-client.md) — object storage adapter example.
-- [./cache.md](./cache.md) — caching layer.
+- [./py-aws-s3.md](./py-aws-s3.md) — object storage adapter example.
+- [./py-cache.md](./py-cache.md) — caching layer.
 - [SQLAlchemy asyncio extension](https://docs.sqlalchemy.org/en/20/orm/extensions/asyncio.html)
 - [Alembic docs](https://alembic.sqlalchemy.org/en/latest/)

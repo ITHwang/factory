@@ -1,12 +1,12 @@
 # Langfuse
 
-> Last updated: 2026-05-14
+> Last updated: 2026-12-14
 
 ## TL;DR
 
 Langfuse covers two concerns in this stack: **prompt management** (versioned prompts edited outside the codebase) and **tracing** (LLM/agent observability). Treat them as independent.
 
-- **Prompt management is an adapter-internal concern.** Domain ports are capability-oriented (`TextSummarizer.summarize(text) -> str`); the adapter (`OpenAITextSummarizer`, etc.) loads its prompt template from Langfuse or a local YAML file and constructs its own LLM client. See [./python-backend-architecture.md](./python-backend-architecture.md) for the port/adapter pattern.
+- **Prompt management is an adapter-internal concern.** Domain ports are capability-oriented (`TextSummarizer.summarize(text) -> str`); the adapter (`OpenAITextSummarizer`, etc.) loads its prompt template from Langfuse or a local YAML file and constructs its own LLM client. See [./py-backend-architecture.md](./py-backend-architecture.md) for the port/adapter pattern.
 - **Tracing uses the Langfuse SDK directly** — no extra adapter. Three modes:
   - `CallbackHandler` for LangChain / LangGraph runs (the easy default for agents).
   - `@observe` decorator for function-scoped spans (the default high-level pattern).
@@ -145,7 +145,7 @@ The same port shape supports many variants: provider swap (`OpenAITextSummarizer
 
 The port carries domain arguments (`text`), not prompt variables (`{"text": ...}`). Business code never sees the prompt schema. If you find yourself passing a `variables: dict[str, object]` around, you've reinvented a generic prompt adapter.
 
-See also: [./python-backend-architecture.md](./python-backend-architecture.md), [./litellm.md](./litellm.md), [prompt management — get started](https://langfuse.com/docs/prompt-management/get-started), [version control](https://langfuse.com/docs/prompt-management/features/prompt-version-control), [caching](https://langfuse.com/docs/prompt-management/features/caching), [observability — get started](https://langfuse.com/docs/observability/get-started).
+See also: [./py-backend-architecture.md](./py-backend-architecture.md), [./litellm.md](./litellm.md), [prompt management — get started](https://langfuse.com/docs/prompt-management/get-started), [version control](https://langfuse.com/docs/prompt-management/features/prompt-version-control), [caching](https://langfuse.com/docs/prompt-management/features/caching), [observability — get started](https://langfuse.com/docs/observability/get-started).
 
 ## Tracing With LangChain
 
@@ -228,9 +228,9 @@ See also: [REST API reference](https://api.reference.langfuse.com), [OpenAPI spe
 
 Wire capability-oriented ports through `dependency-injector` so route handlers depend on services, and services depend on Protocols — never on Langfuse, prompt names, or variables. Tracing is service-side and uses the Langfuse client directly — no extra adapter.
 
-Container wiring for the `TextSummarizer` port lives in [./dependency-injector.md#langfuse](./dependency-injector.md#langfuse). Tests override at the port level: `container.text_summarizer.override(providers.Object(MockTextSummarizer()))`.
+Container wiring for the `TextSummarizer` port follows the archetypes in [./dependency-injector.md#typical-container-patterns](./dependency-injector.md#typical-container-patterns). Tests override at the port level: `container.text_summarizer.override(providers.Object(MockTextSummarizer()))`.
 
-Routes depend on services; services depend on the `TextSummarizer` Protocol. No Langfuse, no prompt name, no variables in business code. See [./python-tests.md](./python-tests.md) for port-level overrides in API tests.
+Routes depend on services; services depend on the `TextSummarizer` Protocol. No Langfuse, no prompt name, no variables in business code. See [./py-tests.md](./py-tests.md) for port-level overrides in API tests.
 
 ## Production Checklist
 
@@ -264,6 +264,6 @@ Routes depend on services; services depend on the `TextSummarizer` Protocol. No 
 
 ## See Also
 
-- [./python-backend-architecture.md](./python-backend-architecture.md) — ports/adapters layer model and naming.
+- [./py-backend-architecture.md](./py-backend-architecture.md) — ports/adapters layer model and naming.
 - [./litellm.md](./litellm.md) — direct LLM client used inside summarizer-style adapters.
 - [./langchain.md](./langchain.md) — agent construction; Langfuse attaches via `CallbackHandler`.

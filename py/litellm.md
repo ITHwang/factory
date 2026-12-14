@@ -1,6 +1,6 @@
 # LiteLLM: Provider-Neutral LLM Calls
 
-> Last updated: 2026-05-14
+> Last updated: 2026-12-14
 
 ## TL;DR
 
@@ -132,7 +132,7 @@ class LiteLLMSettings(BaseModel):
     provider_kwargs: dict[str, Any] = Field(default_factory=dict)
 ```
 
-Container wiring (settings `Factory` + app-scoped client `Singleton` + request-owned service `Factory`) lives in [./dependency-injector.md#litellm](./dependency-injector.md#litellm).
+Container wiring (settings `Factory` + app-scoped client `Singleton` + request-owned service `Factory`) follows the archetypes in [./dependency-injector.md#typical-container-patterns](./dependency-injector.md#typical-container-patterns).
 
 ## Core Pattern
 
@@ -450,7 +450,7 @@ class SummaryService:
         return SummaryResponseDTO(summary=summary)
 ```
 
-DI wiring for these routes (`@inject` + `Depends(Provide[Container.summary_service])`) lives in [./dependency-injector.md#litellm](./dependency-injector.md#litellm). Route bodies focus on tool capability below.
+DI wiring for these routes (`@inject` + `Depends(Provide[Container.summary_service])`) follows the archetypes in [./dependency-injector.md#typical-container-patterns](./dependency-injector.md#typical-container-patterns). Route bodies focus on tool capability below.
 
 ```python
 # routes.py
@@ -497,7 +497,7 @@ async def stream_summary(
 
 ## Testing
 
-API tests follow [`./python-tests.md`](./python-tests.md): override the client
+API tests follow [`./py-tests.md`](./py-tests.md): override the client
 dependency and call the real route and service.
 
 ```python

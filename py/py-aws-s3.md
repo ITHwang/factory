@@ -1,6 +1,6 @@
 # AWS S3
 
-> Last updated: 2026-05-14
+> Last updated: 2026-12-14
 
 ## TL;DR
 
@@ -173,7 +173,7 @@ See also: [boto3 `head_object](https://docs.aws.amazon.com/boto3/latest/referenc
 - The wrapper expects an already-opened `aioboto3` client. The DI container holds the session, opens the client, and constructs the wrapper.
 - Architectural shape: the container owns the `aioboto3.Session` and the low-level S3 client's async-context lifecycle; the wrapper itself is stateless plumbing on top.
 
-Container wiring (aioboto3 Session `Singleton` + per-request S3 client `Resource`) lives in [./dependency-injector.md#aws-s3](./dependency-injector.md#aws-s3).
+Container wiring (aioboto3 Session `Singleton` + per-request S3 client `Resource`) follows the archetypes in [./dependency-injector.md#typical-container-patterns](./dependency-injector.md#typical-container-patterns).
 
 See also: `[./dependency-injector.md](./dependency-injector.md)`, [Dependency Injector — Resource provider](https://python-dependency-injector.ets-labs.org/providers/resource.html), `[aioboto3` README]([https://github.com/terricain/aioboto3#example](https://github.com/terricain/aioboto3#example)).
 
@@ -183,11 +183,11 @@ See also: `[./dependency-injector.md](./dependency-injector.md)`, [Dependency In
 
 - Define ports in the business layer as `Protocol` types (`UserRepository`, `DocumentRepository`).
 - Implement S3-backed adapters in infrastructure (`S3UserRepository`, etc.) that use `S3Client` internally.
-- In API tests, override the *repository provider* in the DI container with an in-memory mock — `S3Client` and `aioboto3` never run. This matches the pattern in `[./python-tests.md](./python-tests.md)` and the symmetric SQL example in `[./sqlalchemy.md](./sqlalchemy.md)`.
+- In API tests, override the *repository provider* in the DI container with an in-memory mock — `S3Client` and `aioboto3` never run. This matches the pattern in `[./py-tests.md](./py-tests.md)` and the symmetric SQL example in `[./sqlalchemy.md](./sqlalchemy.md)`.
 - Optional: a small contract suite can exercise a single adapter against moto or LocalStack to catch regressions in the S3 wire shape — but keep that suite separate from API tests, and do not stand up moto inside an API-test fixture.
 - For manual local runs, point `aioboto3` at MinIO or LocalStack via `endpoint_url=...` in the container's config — no test-code change required.
 
-See also: `[./python-tests.md](./python-tests.md)`, `[./sqlalchemy.md](./sqlalchemy.md)`, `[./dependency-injector.md](./dependency-injector.md)`, [LocalStack — S3](https://docs.localstack.cloud/user-guide/aws/s3/).
+See also: `[./py-tests.md](./py-tests.md)`, `[./sqlalchemy.md](./sqlalchemy.md)`, `[./dependency-injector.md](./dependency-injector.md)`, [LocalStack — S3](https://docs.localstack.cloud/user-guide/aws/s3/).
 
 ## Pitfalls
 

@@ -1,6 +1,6 @@
 # Web Crawling
 
-> Last updated: 2026-05-14
+> Last updated: 2026-12-14
 
 ## TL;DR
 
@@ -47,11 +47,11 @@ Two tracks for fetching content from the public web — `httpx.AsyncClient` for 
 
 Cross-links:
 
-- [`./rate-limit.md`](./rate-limit.md) — *server-side* rate limiting (your API throttling its callers). The opposite direction from this doc.
+- [`./py-rate-limit.md`](./py-rate-limit.md) — *server-side* rate limiting (your API throttling its callers). The opposite direction from this doc.
 - [`./langchain.md#tools`](./langchain.md#tools) — when the crawler is invoked from inside an agent tool.
-- [`./file-processing.md`](./file-processing.md) — what to do with the bytes once fetched.
+- [`./py-file-processing.md`](./py-file-processing.md) — what to do with the bytes once fetched.
 - [`./dependency-injector.md`](./dependency-injector.md) — wiring the fetcher and browser pool into the app.
-- [`./python-tests.md`](./python-tests.md) — fixtures and mocks for crawler tests.
+- [`./py-tests.md`](./py-tests.md) — fixtures and mocks for crawler tests.
 
 ## Install
 
@@ -704,7 +704,7 @@ app = Starlette(routes=[Route("/", page)])
 # Run on a fixed port in a fixture; tear down after the test session.
 ```
 
-See [`./python-tests.md`](./python-tests.md) for fixture organization and [`./langgraph.md#testing`](./langgraph.md#testing) for testing crawlers invoked from agents.
+See [`./py-tests.md`](./py-tests.md) for fixture organization and [`./langgraph.md#testing`](./langgraph.md#testing) for testing crawlers invoked from agents.
 
 See also: [`respx` (httpx mock library)](https://github.com/lundberg/respx).
 
