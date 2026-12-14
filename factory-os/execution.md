@@ -278,7 +278,7 @@ live in the work tree:
 | Case | Name |
 |---|---|
 | Project with work orders | `brnnn-wonnn-<slug>` |
-| Project without work orders | `yymmdd-<slug>`, the date the branch is created |
+| Repository without work orders | `yymmdd-<slug>`, the date the branch is created |
 | Several projects in one repo | `<project>-` in front of either form |
 
 `slug` is one to four English words, ASCII only, hyphen-separated, at most 20

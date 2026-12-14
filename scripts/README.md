@@ -109,6 +109,8 @@ From the Factory root:
 uv run python -m unittest discover -s scripts/tests
 ```
 
+The root `.python-version` pins the tests to Python 3.15, the tools' floor.
+
 The hygiene tests build independent fixture repositories in
 `output/hygiene-tests/`. The fixtures contain synthetic data and remain
 available for inspection and owner cleanup. The merge sync tests use synthetic

@@ -5,7 +5,7 @@
 ## TL;DR
 
 Set up the Factory once per machine and initialize each new project separately.
-After a change, rerun the complete verification checklist for the relevant unit.
+After a setup change, rerun the complete verification checklist for the relevant unit.
 Keep tools in the central checkout, and keep project state in its own repository.
 
 **Use this when:**
