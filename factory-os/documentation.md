@@ -1,6 +1,6 @@
 # Documentation — the Factory OS data model
 
-> Last updated: 2026-12-08
+> Last updated: 2026-12-18
 
 ## TL;DR
 
@@ -455,7 +455,7 @@ docs root, and a finished BR's bundle moves to `docs/done/`:
 - **Writing and delivery** follow the shared [reporting guidance](reporting.md).
   The project records any local preferences in its own guidance.
 - **One place for finals.** A work order has one or more final reports. Track
-  each new final report as a single HTML file in the BR bundle's `reports/`,
+  each new final report as a single Markdown file in the BR bundle's `reports/`,
   indexed by `reports/README.md`. Keep existing reports in their current
   formats and paths. Drafts stay in the ignored output folder.
 - **Decisions go in the record.** Record a decision made while reviewing a report
