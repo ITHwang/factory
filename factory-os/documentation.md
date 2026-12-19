@@ -456,7 +456,8 @@ docs root, and a finished BR's bundle moves to `docs/done/`:
   The project records any local preferences in its own guidance.
 - **One place for finals.** A work order has one or more final reports. Track
   each new final report as a single Markdown file in the BR bundle's `reports/`,
-  indexed by `reports/README.md`. Keep existing reports in their current
+  indexed by `reports/README.md`, with its images in
+  `reports/assets/<report-name>/`. Keep existing reports in their current
   formats and paths. Drafts stay in the ignored output folder.
 - **Decisions go in the record.** Record a decision made while reviewing a report
   as a CL row.
