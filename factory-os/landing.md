@@ -1,6 +1,6 @@
 # Landing a change
 
-> Last updated: 2026-12-14
+> Last updated: 2026-12-19
 
 ## TL;DR
 
@@ -55,8 +55,9 @@ reserved for the owner through the Factory Manager.
    hygiene script over the final change and each outgoing commit. Projects
    run the shared tool by the absolute path given in the brief. Each project owns its
    verification and CI/CD settings.
-   The size rule applies again: every file of 1 MiB or more is named in the push
-   proposal report with the owner's confirmation, and nothing of 50 MiB or more lands.
+   The size rule applies again: every file of 1 MiB or more is raised with the owner
+   directly, and the push proposal report names it with the owner's confirmation;
+   nothing of 50 MiB or more lands.
 
    See the [shared scripts guide](../scripts/README.md#hygiene-checker) for the
    command, required inputs, and exit codes.

@@ -277,9 +277,10 @@ scripts); expensive reruns are not.
 
 Each round, also run the hygiene sweep: secrets/credentials, large files,
 unintended files (e.g. .DS_Store), agent-attribution leakage. An approve requires a
-clean sweep. Large files: list every added or changed file of 1 MiB or more with its
-size and reason (it lands only with the owner's explicit confirmation); a file of
-50 MiB or more is a blocker. Agent-attribution leakage is its own class because the
+clean sweep. Large files: by default every file stays at its original size, so do not
+ask for a file to be shrunk, split or dropped; list every added or changed file of
+1 MiB or more with its size and reason for the owner (it lands only with the owner's
+explicit confirmation); a file of 50 MiB or more is a blocker. Agent-attribution leakage is its own class because the
 agent writes it itself and will not find it by searching for other people's secrets:
 an assistant session URL in a commit trailer or PR body is a private endpoint with an
 opaque identifier, and it reaches the remote in the same motion as the change.
