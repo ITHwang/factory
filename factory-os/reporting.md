@@ -50,7 +50,7 @@ defines where final reports are stored and indexed.
 ### Final reports
 
 - Save each new final report as a single Markdown file. To review it as a page, render it into the ignored output folder; never commit the page.
-- Put a final report's images in `reports/assets/<report-name>/` and link them with relative paths.
+- Put a final report's images in `reports/assets/<report-name>/` and link them with relative paths. When rendering it as a page, carry its images into the page.
 - **One current report per topic.** A revision updates it in place; git keeps the old versions. Every path the owner already
   opens stays current.
 - **Drafts are consolidated before review.** Reports written during implementation are drafts. Before a WO's review, its agent

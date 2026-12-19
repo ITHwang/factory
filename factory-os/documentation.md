@@ -424,7 +424,7 @@ docs root, and a finished BR's bundle moves to `docs/done/`:
 
 | Collection | Holds | Note |
 |---|---|---|
-| `docs/<nnn>-<slug>/` *(several at a time)* | An active BR's bundle: `business-requirement.md` (charter + work tree + CL) · `feature-requirements/<nnn>-<title>.md` · `work-orders/<nnn>-<title>.md` (active at root, done in `done/`) · `reviews/<YYMMDD-HHMM>-review-<change-slug>.md` (the reviewer's append-only judgment history; unlinked to `work-orders/` by design — [blind review](review.md#adversarial-blind-review)) · `reports/` (the final reports, one file each: the human interface; next section) | No `active/` wrapper |
+| `docs/<nnn>-<slug>/` *(several at a time)* | An active BR's bundle: `business-requirement.md` (charter + work tree + CL) · `feature-requirements/<nnn>-<title>.md` · `work-orders/<nnn>-<title>.md` (active at root, done in `done/`) · `reviews/<YYMMDD-HHMM>-review-<change-slug>.md` (the reviewer's append-only judgment history; unlinked to `work-orders/` by design — [blind review](review.md#adversarial-blind-review)) · `reports/` (the final reports, one file each, their images in `assets/`: the human interface; next section) | No `active/` wrapper |
 | `docs/done/` | One bundle per finished BR (`git mv` target when its gate is checked) | Each a frozen record: only its fix-only WOs add to it |
 | `docs/README.md` | The thin map: operational pointer, folder tour, ID/minting rules, the BR list + BR-level tombstones | Each active BR's charter holds its own Work tree |
 | `docs/permanent/` | State axis: all projections | Each doc's header declares its coverage contract (abstracting / total / reference) and slice |
