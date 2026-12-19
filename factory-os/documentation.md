@@ -431,7 +431,7 @@ docs root, and a finished BR's bundle moves to `docs/done/`:
 | `docs/export/` | Human-facing derived views | Derived from permanent only; regenerate, never patch facts in an export |
 | `docs/raw/` | Verbatim external inputs | Never edited; designer UI-spec snapshots land in `raw/design/`, external API specs in `raw/api-specs/` |
 | `docs/deprecated/` | Retired process **law** (not records — records live on as WOs) | Banner-marked, kept for citation resolution only |
-| `output/` *(repo root)* | The repo's one Git-ignored output folder: artifacts the work produces, including the [to-do list](#the-to-do-list). A repo with several projects keeps a folder per project inside it (`output/<project>/`) | Not part of the record; nothing in `docs/` links into it. Anything worth keeping lives here; any other ignored file in a worktree goes with the worktree at the merge |
+| `output/` *(repo root)* | The repo's one Git-ignored output folder: artifacts the work produces; the Factory checkout's also holds the [to-do list](#the-to-do-list). A repo with several projects keeps a folder per project inside it (`output/<project>/`) | Not part of the record; nothing in `docs/` links into it. Anything worth keeping lives here; any other ignored file in a worktree goes with the worktree at the merge |
 
 - **Entrypoints**: every folder that needs explaining has a `README.md`, governed by
   the reading-spine law (next section; the former "root README carries the full
@@ -451,20 +451,28 @@ docs root, and a finished BR's bundle moves to `docs/done/`:
 
 ### The to-do list
 
-Each repository keeps one working list: `output/todo.md` at the root of the main
-checkout's Git-ignored output folder (one per repository, even with several
-projects). It is never committed, so it never makes the main checkout dirty.
-**Only the FM writes it.** Other agents, a worktree's agents included, send their
-items to the FM in their reports; a list inside a worktree's `output/` is never
-read, because the merge moves that folder aside. Each entry is one line: the
-date, the item, and why.
+The Factory keeps one to-do list for every project: `$FACTORY_ROOT/output/todo.tsv`,
+in the Factory checkout's Git-ignored output folder. It is never committed. Any
+agent in the Factory may append one line; only the FM changes or closes a line.
+One line per item; fields are separated by tabs, with no tab or line break inside
+a field. The first line names the columns.
 
-| Section | Holds |
+| Column | Holds |
 |---|---|
-| **Delete** | What the owner can remove: where it is, and why ([owner-only deletion](landing.md#post-merge-cleanup)) |
-| **Decide** | What waits on the owner's decision or action |
-| **Later** | What is put off, with the reason and when to revisit it |
-| **Routine** | The next due date of a routine whose rule lives in a record |
+| `date` | the day it was added, `YYYY-MM-DD` |
+| `project` | the project's repository name, or `factory` |
+| `kind` | `delete`, `decide`, `later` or `routine` (below) |
+| `item` | what, in one sentence; for `delete`, the exact path |
+| `why` | the reason, in one sentence |
+| `by` | the ID of the agent that added it |
+| `status` | `open`, or `done YYYY-MM-DD` |
+
+| Kind | Holds |
+|---|---|
+| `delete` | What the owner can remove: where it is, and why ([owner-only deletion](landing.md#post-merge-cleanup)) |
+| `decide` | What waits on the owner's decision or action |
+| `later` | What is put off, with the reason and when to revisit it |
+| `routine` | The next due date of a routine whose rule lives in a record |
 
 Nothing durable lives only here. A finding worth keeping goes at once into the
 nearest tracked record (the open work order's execution log, a CL row, a
@@ -472,8 +480,8 @@ permanent doc); the list holds at most a one-line pointer to it. A routine's
 rule lives in a record; its line here holds only when it is next due.
 
 A project that still tracks the former `docs/fleeting/` promotes each note into a
-record, or sends it to the FM as a to-do line, and reports the folder to the FM for
-**Delete**.
+record, or appends it to the to-do list, and appends the folder as a `delete`
+line.
 
 ### Reports — where agents write for humans
 

@@ -1,6 +1,6 @@
 # Factory Manager — coordinating the Factory and its projects
 
-> Last updated: 2026-12-14
+> Last updated: 2026-12-19
 
 ## TL;DR
 
@@ -78,6 +78,11 @@ can decide, assign work, and hold each approval gate.
 - **How agents message.** Every message carries its sender's ID. Only the owner types into the FM's session, and only a
   parent types into its own child's tab; all other traffic goes through reports, status files, or messages labeled with
   the sender. A request to change a child's task goes through its parent.
+- **Reading and changing projects.** The FM, as the owner's proxy, may read and change any project in the Factory,
+  following Factory OS. Every other agent may read any project in the Factory but changes only the project it works
+  in. As the one exception, any agent in the Factory may append a line to the
+  [to-do list](documentation.md#the-to-do-list). No agent, the FM included, reads credentials files such as `.env`;
+  programs may load them.
 - **Never impersonate another agent.** An agent speaks only as itself and never presents its words as the owner's or
   another agent's.
 - **Owner approvals come down one line.** An owner approval is valid only as relayed by the FM, directly or down the
@@ -199,7 +204,7 @@ The outgoing FM leaves a checkpoint in the existing work records and a short
 handoff pointing to them. For each active project, record the GitHub repo and
 current workspace mapping, WO and branch or PR, responsible agent, evidence,
 next action, pending owner approval, and the Factory revision used for checks.
-Point to each repository's [to-do list](documentation.md#the-to-do-list), so its
+Point to the [to-do list](documentation.md#the-to-do-list), so its
 pending decisions and next routine dates carry over.
 Keep durable decisions in the project record, not solely in an ignored note.
 

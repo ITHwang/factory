@@ -1,6 +1,6 @@
 # Execution — running BRs, FRs, and Work Orders
 
-> Last updated: 2026-12-14
+> Last updated: 2026-12-19
 
 ## TL;DR
 
@@ -401,7 +401,7 @@ the executing agent need not be the same, and usually aren't:
 - **Session end = fold checkpoint** — nothing in the head, everything in the
   changelogs and projections. A durable finding goes at once into the nearest
   tracked record (the WO's execution log or a CL row); anything for the owner to
-  decide, delete or revisit goes to the FM in the report, for the
+  decide, delete or revisit is appended to the
   [to-do list](documentation.md#the-to-do-list). Nothing is silently lost.
 
 ## Templates

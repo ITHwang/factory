@@ -163,9 +163,8 @@ to the owner. Wait for the deletion before continuing any step that depends
 on it. Moves that preserve the files and leave existing destinations intact
 can proceed as part of the work.
 
-Report what the merge step leaves behind, and files outside the output
-directory, to the FM, who lists them under **Delete** in the
-[to-do list](documentation.md#the-to-do-list):
+Append what the merge step leaves behind, and files outside the output
+directory, to the [to-do list](documentation.md#the-to-do-list) as `delete` lines:
 what can be removed, where it is, and why. The owner uses it to perform cleanup. Files in
 the saved output directories are not listed: later work uses them, and the owner clears
 them when the disk needs it.
