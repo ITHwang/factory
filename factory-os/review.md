@@ -36,12 +36,16 @@ from the assumption that defects exist and is tasked with finding them.
 | reviewer | an isolated agent, fresh context | find defects · hygiene sweep · verdict |
 | owner | the human | [approve mint, implementation, push, and merge](execution.md#owner-approvals) · decide escalated matters |
 
-**Agent hierarchy.** A project may run its agents as a tree: an agent that spawns another is its
-**parent**, the spawned one its **child**. A parent manages its children's lifecycle and passes only
-the best result up; it may let children explore broadly and collate them, and may spawn several
-independent critics. Escalation follows the tree up to the owner. The reviewer is the one child
+**Agent hierarchy.** Agents are spawned as a tree: an agent that spawns another is its
+**parent**, the spawned one its **child**. A parent manages its children's lifecycle and passes on
+the best result; it may let children explore broadly and collate them, and may spawn several
+independent critics. Communication is free, except into the blind: nothing is sent to the reviewer
+except its brief for each round and the evidence that brief names; a round brief names the commit
+and scope only, never the implementer's account of the fold. The reviewer may itself open anything
+the blind leaves open, and findings travel only through the review record. A matter for the owner reaches the owner through the FM. The reviewer is the one child
 that inherits nothing: it starts with a fresh context, whoever its parent is
-([`factory-manager.md`](factory-manager.md)).
+([`factory-manager.md`](factory-manager.md)). A reviewer lists on its `Read:` line any message it
+received.
 
 ### What the reviewer sees — and never sees
 
@@ -58,6 +62,10 @@ review scope and points directly to the evidence the reviewer may open.
      `git status --porcelain` and read each directly, skipping work-order paths —
      for untracked files the skip *is* discipline, the one spot construction
      cannot cover.
+   - **Credentials files are never opened.** A credentials file such as `.env` in
+     the change, tracked or untracked, is a finding by its path alone: list the
+     change with `git diff --name-status` first, and keep credentials files out of
+     every content read with an exclude pathspec.
    - **A named commit, the working tree checked too.** The implementer commits before each
      round, on a clean tree, so the diff is the base up to that commit and the verdict names
      the commit it reviewed. The reviewer still runs `git status --porcelain` at the start and
@@ -90,7 +98,9 @@ review scope and points directly to the evidence the reviewer may open.
 
 ### The blind is the floor; scope is per change
 
-- **The floor.** Always exclude the implementer's session. Use
+- **The floor.** Always exclude the implementer's session and the
+  [to-do list](documentation.md#the-to-do-list); a reviewer never opens the list, and
+  when the review needs a line from it, the brief quotes that line. Use
   the work-order path exclusion in the normal implementation review, including
   when it moves the work order to `done/`.
 - **Work-order artifact review.** When creating or revising a work-order
@@ -118,7 +128,7 @@ the order they happen:
 - **`Blinded:` comes first** — the blind is set before anything is
   read. It is the **implementer's** declaration, written as paths or globs
   (`docs/**/work-orders/**`), plus anything further held back.
-- **`Read:` is the reviewer's own** enumeration of what it actually opened — plain
+- **`Read:` is the reviewer's own** enumeration of what it actually opened, and any message it received, by sender — plain
   file paths are fine; a glob is optional compression for when it says the same
   thing more clearly and concisely (`docs/permanent/br002-*.md` rather than
   sixteen filenames).
@@ -254,6 +264,9 @@ Your standard set — the Scope line below may narrow or widen it:
    git diff <base> <review-commit> -- . ':(exclude)docs/**/work-orders/**'
    plus untracked files — git diff never shows them: list them with
    git status --porcelain and read each directly (skip work-orders/ paths).
+   A credentials file such as .env is a finding by its path alone: list the change
+   with git diff --name-status first, keep credentials files out of the diff with an
+   exclude pathspec, and never open one.
    In a multi-repo change run BOTH commands in EACH repo: a superproject diff
    shows a submodule only as a pointer bump.
 2. related source code in the repository
@@ -262,7 +275,7 @@ Your standard set — the Scope line below may narrow or widen it:
    edits is artifact under review, not reference to trust — the diff decides,
    not the folder.
 4. review history: the bundle's reviews/ and docs/done/*/reviews/
-Keep work-order files closed. If the recorded scope names a work-order document
+Keep work-order files and the to-do list closed. If the recorded scope names a work-order document
 as the deliverable, read only its separate zero-context diff and keep everything
 else on those paths blind. You have no access to the implementer's session.
 
@@ -286,10 +299,10 @@ an assistant session URL in a commit trailer or PR body is a private endpoint wi
 opaque identifier, and it reaches the remote in the same motion as the change.
 
 Scope for this review: <the blinded globs and sources, including
-`docs/**/work-orders/**` and `implementer-session` — any named artifact
+`docs/**/work-orders/**`, `implementer-session` and the to-do list — any named artifact
 diff exception, what to read first, and which documents are under review>.
 Put the globs and any exception on the round header's Blinded: line.
-On Read:, list what you actually opened by path or glob.
+On Read:, list what you actually opened by path or glob, and any message you received, by sender.
 
 Do not modify the implementation. Only report findings: append a round section
 to the review file reviews/<YYMMDD-HHMM>-review-<change-slug>.md — one row per
@@ -305,8 +318,8 @@ file per review loop, append-only, never deleted, no WO links):
 # Review: <change title>
 
 ## Round N — YYYY-MM-DD — verdict: approve | request-changes
-Blinded: docs/**/work-orders/** · implementer-session [+ <further sources or globs>] [except diff: <named artifact path>]
-Read: <paths or globs you actually opened, e.g. docs/permanent/br002-*.md · src/**>
+Blinded: docs/**/work-orders/** · implementer-session · <FACTORY_ROOT>/output/todo.tsv [+ <further sources or globs>] [except diff: <named artifact path>]
+Read: <paths or globs you actually opened, e.g. docs/permanent/br002-*.md · src/**> [· messages received, by sender]
 | # | severity | where | requirement | failure scenario |
 |---|----------|-------|-------------|------------------|
 | 1 | blocker / major / minor | file:line | BRnnn-FRnnn | what breaks, concretely |

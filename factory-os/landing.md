@@ -57,7 +57,9 @@ reserved for the owner through the Factory Manager.
    verification and CI/CD settings.
    The size rule applies again: every file of 1 MiB or more is raised with the owner
    directly, and the push proposal report names it with the owner's confirmation;
-   nothing of 50 MiB or more lands.
+   nothing of 50 MiB or more lands. A credentials file such as `.env` is a finding by
+   its path alone, and is never opened
+   ([what the reviewer sees](review.md#what-the-reviewer-sees--and-never-sees)).
 
    See the [shared scripts guide](../scripts/README.md#hygiene-checker) for the
    command, required inputs, and exit codes.
@@ -163,9 +165,8 @@ to the owner. Wait for the deletion before continuing any step that depends
 on it. Moves that preserve the files and leave existing destinations intact
 can proceed as part of the work.
 
-Keep the cleanup report at `output/cleanup.md`, or at `cleanup.md` in the
-project's configured Git-ignored output folder, for what the merge step leaves
-behind and for files outside the output directory. List what can be removed,
-where it is, and why. The owner uses the report to perform cleanup. Files in
+Append what the merge step leaves behind, and files outside the output
+directory, to the [to-do list](documentation.md#the-to-do-list) as `delete` lines:
+what can be removed, where it is, and why. The owner uses it to perform cleanup. Files in
 the saved output directories are not listed: later work uses them, and the owner clears
 them when the disk needs it.

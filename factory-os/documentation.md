@@ -1,6 +1,6 @@
 # Documentation — the Factory OS data model
 
-> Last updated: 2026-12-18
+> Last updated: 2026-12-19
 
 ## TL;DR
 
@@ -26,7 +26,7 @@ changed sentence **cites its provenance path**.
 | 1. Model | [The two axes](#the-two-axes) · [The species](#the-species) |
 | 2. Species detail | [BR](#br--business-requirement) · [FR](#fr--feature-requirement) · [CL](#cl--the-changelog) · [S](#s--scenario-tests) · [WO](#wo--work-order) · [Permanent](#permanent-docs--projections) |
 | 3. Wiring | [Citations & the two dependency graphs](#citations--the-two-dependency-graphs) · [Coverage contracts](#coverage-contracts--why-totality-is-load-bearing) |
-| 4. Law | [Invariants](#invariants) · [Folder semantics](#folder-semantics) · [Entrypoints — the reading spine](#entrypoints--readmes--the-reading-spine) |
+| 4. Law | [Invariants](#invariants) · [Folder semantics](#folder-semantics) · [The to-do list](#the-to-do-list) · [Entrypoints — the reading spine](#entrypoints--readmes--the-reading-spine) |
 | 5. Grounding | [Worked example: one feature, end to end](#worked-example-one-feature-end-to-end) |
 
 ## The two axes
@@ -429,10 +429,9 @@ docs root, and a finished BR's bundle moves to `docs/done/`:
 | `docs/README.md` | The thin map: operational pointer, folder tour, ID/minting rules, the BR list + BR-level tombstones | Each active BR's charter holds its own Work tree |
 | `docs/permanent/` | State axis: all projections | Each doc's header declares its coverage contract (abstracting / total / reference) and slice |
 | `docs/export/` | Human-facing derived views | Derived from permanent only; regenerate, never patch facts in an export |
-| `docs/fleeting/` | Session notes, drafts awaiting promotion | Promote or expire; WO logs absorb most session findings |
 | `docs/raw/` | Verbatim external inputs | Never edited; designer UI-spec snapshots land in `raw/design/`, external API specs in `raw/api-specs/` |
 | `docs/deprecated/` | Retired process **law** (not records — records live on as WOs) | Banner-marked, kept for citation resolution only |
-| `output/` *(repo root)* | The repo's one Git-ignored output folder: artifacts the work produces, including the cleanup report. A repo with several projects keeps a folder per project inside it (`output/<project>/`) | Not part of the record; nothing in `docs/` links into it. Anything worth keeping lives here; any other ignored file in a worktree goes with the worktree at the merge |
+| `output/` *(repo root)* | The repo's one Git-ignored output folder: artifacts the work produces; the Factory checkout's also holds the [to-do list](#the-to-do-list). A repo with several projects keeps a folder per project inside it (`output/<project>/`) | Not part of the record; nothing in `docs/` links into it. Anything worth keeping lives here; any other ignored file in a worktree goes with the worktree at the merge |
 
 - **Entrypoints**: every folder that needs explaining has a `README.md`, governed by
   the reading-spine law (next section; the former "root README carries the full
@@ -449,6 +448,41 @@ docs root, and a finished BR's bundle moves to `docs/done/`:
   subproject-local `docs/` folders**; a projection specific to a subproject is namespaced
   *inside* the tree (e.g. `docs/permanent/frontend/`). Cohesion is at **project** scope,
   so a cold reader has exactly one tree to read.
+
+### The to-do list
+
+The Factory keeps one to-do list for every project: `$FACTORY_ROOT/output/todo.tsv`,
+in the Factory checkout's Git-ignored output folder. It is never committed. Any
+agent in the Factory may append one line; only the FM changes or closes a line.
+One line per item; fields are separated by tabs, with no tab or line break inside
+a field. The first line names the columns. Write it only with the shared
+[`todo.py`](../scripts/README.md#to-do-script).
+
+| Column | Holds |
+|---|---|
+| `date` | the day it was added, `YYYY-MM-DD` |
+| `project` | the project's repository name, or `factory` |
+| `kind` | `delete`, `decide`, `later` or `routine` (below) |
+| `item` | what, in one sentence; for `delete`, the exact path |
+| `why` | the reason, in one sentence |
+| `by` | the ID of the agent that added it |
+| `status` | `open`, or `done YYYY-MM-DD` |
+
+| Kind | Holds |
+|---|---|
+| `delete` | What the owner can remove: where it is, and why ([owner-only deletion](landing.md#post-merge-cleanup)) |
+| `decide` | What waits on the owner's decision or action |
+| `later` | What is put off, with the reason and when to revisit it |
+| `routine` | The next due date of a routine whose rule lives in a record |
+
+Nothing durable lives only here. A finding worth keeping goes at once into the
+nearest tracked record (the open work order's execution log, a CL row, a
+permanent doc); the list holds at most a one-line pointer to it. A routine's
+rule lives in a record; its line here holds only when it is next due.
+
+A project that still tracks the former `docs/fleeting/` promotes each note into a
+record, or appends it to the to-do list, and appends the folder as a `delete`
+line.
 
 ### Reports — where agents write for humans
 

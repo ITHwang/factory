@@ -1,6 +1,6 @@
 # Shared scripts
 
-> Last updated: 2026-12-14
+> Last updated: 2026-12-19
 
 The Factory keeps one copy of each shared tool here. `FACTORY_ROOT` names the
 absolute path of the trusted Factory checkout; the FM sets it during
@@ -96,6 +96,26 @@ In order, stopping at the first problem:
 | `1` | Stopped by a check. A stop in step 1 or 2 leaves the worktree in place; after the merge, local sync may remain. |
 | `2` | An invalid invocation or a command that failed; a failed merge says what is left and how to bring the folder back. |
 
+
+## To-do script
+
+[`todo.py`](todo.py) writes the Factory's
+[to-do list](../factory-os/documentation.md#the-to-do-list), `output/todo.tsv` in the
+Factory checkout, under the list's lock, so writers never drop each other's lines. It
+uses only the Python 3 standard library. From anywhere:
+
+```sh
+uv run <FACTORY_ROOT>/scripts/todo.py add --project <repository or factory> \
+  --kind <delete|decide|later|routine> --item "<what>" --why "<why>" --by <agent ID>
+uv run <FACTORY_ROOT>/scripts/todo.py close <line>
+uv run <FACTORY_ROOT>/scripts/todo.py reopen <line>
+```
+
+Any agent may run `add`. Only the FM runs `close`, which marks the item on that line
+`done` with today's date, and `reopen`, which undoes a close. Lines are numbered as
+`cat -n` shows them, the header line 1. A field may not be empty or hold a tab or a
+line break. To change a line, the FM closes it and adds the new one.
+
 ## Maintaining Python tools
 
 Take project paths and settings as CLI inputs. Keep generated files in
@@ -114,7 +134,8 @@ The root `.python-version` pins the tests to Python 3.15, the tools' floor.
 The hygiene tests build independent fixture repositories in
 `output/hygiene-tests/`. The fixtures contain synthetic data and remain
 available for inspection and owner cleanup. The merge sync tests use synthetic
-local Git repositories in `output/merge-sync-tests/`.
+local Git repositories in `output/merge-sync-tests/`. The to-do tests write synthetic
+lists in `output/todo-tests/`.
 
 ## Shell scripts
 

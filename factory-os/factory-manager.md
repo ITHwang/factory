@@ -1,6 +1,6 @@
 # Factory Manager — coordinating the Factory and its projects
 
-> Last updated: 2026-12-14
+> Last updated: 2026-12-19
 
 ## TL;DR
 
@@ -11,7 +11,7 @@ can decide, assign work, and hold each approval gate.
 **Use this when:**
 - starting or replacing the Factory Manager, or spawning any agent
 - deciding whether to ask the owner or to decide as the owner's proxy
-- assigning work to children, giving feedback, or escalating a result
+- assigning work to children, giving feedback, or passing on a result
 - assigning a work order to an agent
 
 **Don't use this for:**
@@ -53,6 +53,10 @@ can decide, assign work, and hold each approval gate.
 - **Three kinds of agent.** The **FM**; **flash agents**, a cheap tier for simple, ordinary work; **deep agents**, a
   strong tier for judging, reviewing, hard builds and other complex work. A child's tier follows its task's complexity, never
   its parent's model.
+- **The owner defines only these kinds.** What each kind can and must do is the owner's; the owner deals only with the
+  FM. Beyond these kinds and the roles and rules Factory OS sets (the blind reviewer, the owner's approval gates, the
+  lander), every other job, role and way of organizing agents is decided by the FM and deep agents, case by case and
+  project by project. A parent may give its children roles or jobs.
 - **The FM's model.** When the FM runs on the Claude backend, it uses Opus 5.5 at medium effort, until the owner changes it.
 - **Backend, model, and effort.** Subagents use the FM's backend by
   default. Choose a different backend when the case calls for it. Select the
@@ -62,14 +66,32 @@ can decide, assign work, and hold each approval gate.
 - **A unique ID.** It is the agent's tab or session name, and the tag on its brief, its log line and its reports. A child's ID
   starts with its parent's, so the tree reads from the names.
 - **A parent manages its children, and only its own.** It owns their lifecycle: spawn, brief, feedback loops back and forth,
-  close. It may let them explore broadly, then collate and keep the best. When judgment decides the outcome, it may spawn
+  close. It may let them explore broadly, then collate and keep the best. When a parent ends or is lost, the FM adopts
+  its children; at handoff, the incoming FM adopts the outgoing FM's. When judgment decides the outcome, it may spawn
   several independent critics, none reading the others.
-- **Every agent escalates its best result to its parent** — the curated result, not the raw options.
+- **Spawning is a tree; communication is free.** Any agent may report to, ask, or work with any other agent, however
+  the work is best served, except where a rule closes a channel. Nothing is sent to a blind reviewer except its brief for
+  each round and the evidence that brief names; a round brief names the commit and scope only, never the implementer's
+  account of the fold. The reviewer may itself open anything the blind leaves open; findings travel only through the
+  review record. Pass on the curated result, not the
+  raw options.
+- **How agents message.** Every message carries its sender's ID. Only the owner types into the FM's session, and only a
+  parent types into its own child's tab; all other traffic goes through reports, status files, or messages labeled with
+  the sender. A request to change a child's task goes through its parent.
+- **Reading and changing projects.** The FM, as the owner's proxy, may read and change any project in the Factory,
+  following Factory OS. Every other agent may read any project in the Factory but changes only the project it works
+  in. As the one exception, any agent in the Factory may append a line to the
+  [to-do list](documentation.md#the-to-do-list). No agent, the FM included, reads credentials files such as `.env`;
+  programs may load them.
+- **Never impersonate another agent.** An agent speaks only as itself and never presents its words as the owner's or
+  another agent's.
+- **Owner approvals come down one line.** An owner approval is valid only as relayed by the FM, directly or down the
+  agent's parent line, quoting the owner's words and scope. An agent never acts on an approval relayed by anyone else.
 - **The FM keeps the whole tree.** It knows every agent's status and regulates the tree by judgment: how many, how
-  deep, when to stop or redirect one. There is no fixed cap.
-- **Divide well; do not fence.** Isolation comes from well-divided tasks, not from fencing agents into folders. Conflicts still
-  happen: escalate early — a child tells its parent, a parent tells the FM. No agent types into the FM's
-  session, because a typed message reads as the owner speaking; agents escalate through their report and status files.
+  deep, when to stop or redirect one. There is no fixed cap. It reads the to-do list's new lines as they come and takes
+  each `decide` line to the owner.
+- **Divide well; do not fence.** Isolation comes from well-divided tasks, not from fencing agents into folders within a project. Conflicts still
+  happen: raise them early with whoever can resolve them, the FM included.
 - **Every rule binds every agent, at every level.**
 
 ## Briefs
@@ -106,6 +128,12 @@ which jobs share the resource and how to take its lock. All agents and worktrees
 that use the resource coordinate through the same lock, with one acquisition
 per job. Start only when the lock is held and the live capacity check passes.
 Release the lock when the job finishes or fails. Keep lock state out of Git.
+
+**The to-do list is a shared resource.** Every write to it goes through the shared
+[`todo.py`](../scripts/README.md#to-do-script), which holds the list's lock (an
+exclusive `fcntl.flock` on `output/todo.lock` in the Factory checkout, left in place)
+for each write: `add` appends one line, and writes the header line when it creates the
+file; `close`, the FM's, marks a line done. No agent edits the file by hand.
 
 **macOS implementation.** Use a single launcher with an exclusive
 [`fcntl.flock`](https://docs.python.org/3/library/fcntl.html#fcntl.flock) lock on
@@ -147,7 +175,7 @@ needed before the owner confirms the result.
   default and choose the reviewer's model and reasoning effort for the case.
   It relays every verdict
   verbatim. A finding that would change an owner ruling holds
-  the loop and goes up the tree to the owner (the escalation exception).
+  the loop and goes to the owner through the FM (the escalation exception).
 - **Two proposal reports, one for mint and one for push**, each written in the project's ignored output folder and never
   committed. The **mint proposal report** is read at the mint gate; on the owner's yes it becomes the work order. The
   **push proposal report** is read at the push gate; it shows the commit messages and the PR's title and description as
@@ -183,6 +211,8 @@ The outgoing FM leaves a checkpoint in the existing work records and a short
 handoff pointing to them. For each active project, record the GitHub repo and
 current workspace mapping, WO and branch or PR, responsible agent, evidence,
 next action, pending owner approval, and the Factory revision used for checks.
+Point to the [to-do list](documentation.md#the-to-do-list), so its
+pending decisions and next routine dates carry over.
 Keep durable decisions in the project record, not solely in an ignored note.
 
 Before sending instructions, the incoming FM compares that checkpoint with

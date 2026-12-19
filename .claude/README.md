@@ -1,6 +1,6 @@
 # Claude Code settings
 
-> Last updated: 2026-12-14
+> Last updated: 2026-12-19
 
 ## TL;DR
 
@@ -32,8 +32,9 @@ restriction until the equivalent shared behavior is verified.
 
 Authorize each current shared tool separately: `hygiene.py` is callable by any
 agent at any time; `merge_wo.py` is callable by any agent but must only be used
-for an actual merge after the owner approves that specific PR's merge. There
-are no FM-only tools today. A Claude permission match does not itself verify
+for an actual merge after the owner approves that specific PR's merge;
+`todo.py` is callable by any agent at any time, and only the FM uses its
+`close` command. A Claude permission match does not itself verify
 owner approval, and push approval alone never authorizes merge.
 
 Use the trusted absolute script paths resolved from `FACTORY_ROOT` in local
@@ -47,6 +48,7 @@ following, replacing `<FACTORY_ROOT>` locally with the actual absolute path:
     "allow": [
       "Bash(uv run <FACTORY_ROOT>/scripts/hygiene.py *)",
       "Bash(uv run <FACTORY_ROOT>/scripts/merge_wo.py *)",
+      "Bash(uv run <FACTORY_ROOT>/scripts/todo.py *)",
       "Bash(printenv FACTORY_ROOT)"
     ],
     "deny": [
@@ -77,7 +79,7 @@ holds for every way to delete.
 ## Verify the effective rules
 
 Inspect both layers. A `deny` or `ask` can take precedence over an `allow`.
-Run `printenv FACTORY_ROOT` and both tools with `--help`, by absolute path, in
+Run `printenv FACTORY_ROOT` and the three shared tools with `--help`, by absolute path, in
 the FM session and a real project worker tab, and confirm no prompt appears. A
 command that contains `$FACTORY_ROOT` is never matched: Claude Code refuses to
 pre-approve a command with a variable in it, so agents always type the

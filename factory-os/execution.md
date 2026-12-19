@@ -1,6 +1,6 @@
 # Execution — running BRs, FRs, and Work Orders
 
-> Last updated: 2026-12-14
+> Last updated: 2026-12-19
 
 ## TL;DR
 
@@ -342,7 +342,8 @@ node. Five rules keep it sane:
   - **Nothing in the worktree links into the main checkout.** The main checkout's
     git-ignored state is read-only by default: the agent reads it by absolute path,
     or copies in only the inputs a tool needs. Writes stay in the worktree by default.
-    Some cases may need to write to a shared area in the main checkout.
+    Some cases may need to write to a shared area in the main checkout. The Factory's
+    [to-do list](documentation.md#the-to-do-list) is one such area.
   - **Before removing the worktree, saving its outputs is required:** its output
     directory is the single ignored `output/` at the worktree root. Move it, if
     present, to the main checkout's `output/worktrees/<branch>/`;
@@ -399,8 +400,10 @@ the executing agent need not be the same, and usually aren't:
   lands the three-way duty on requirement-changing merges, and keeps the
   dashboard true.
 - **Session end = fold checkpoint** — nothing in the head, everything in the
-  changelogs and projections. A durable but homeless finding goes to fleeting
-  notes and gets promoted or expired — never silently lost.
+  changelogs and projections. A durable finding goes at once into the nearest
+  tracked record (the WO's execution log or a CL row); anything for the owner to
+  decide, delete or revisit is appended to the
+  [to-do list](documentation.md#the-to-do-list). Nothing is silently lost.
 
 ## Templates
 
