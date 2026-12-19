@@ -1,6 +1,6 @@
 # Adversarial blind review
 
-> Last updated: 2026-12-14
+> Last updated: 2026-12-19
 
 ## TL;DR
 
@@ -172,9 +172,12 @@ like everything else, and the next round fixes the review, not the record:
   an ordinary finding, handled inside the loop. These are the first **N of
   N + 1 passes** — the lander re-runs the sweep once more at [landing](landing.md#the-landing-protocol).
 - **The size rule for ②** — measured per added or changed file:
-  - **1 MiB or more:** the sweep lists it with its size and reason, and the owner decides
-    case by case: let it go over, shrink or squeeze it under 1 MiB, split it, or another
-    way. It lands only with the **owner's explicit confirmation**.
+  - **By default, every file is kept as it is, at its original size.** No one shrinks,
+    splits or drops a file on their own.
+  - **1 MiB or more:** the sweep lists it with its size and reason, and the owner is
+    **asked directly**, not only through the record, how to handle it: keep it at its
+    original size, shrink it, split it, drop it, or another way. It lands only with the
+    **owner's explicit confirmation**.
   - **50 MiB or more:** it **never lands**.
 
 ### The report
@@ -274,9 +277,10 @@ scripts); expensive reruns are not.
 
 Each round, also run the hygiene sweep: secrets/credentials, large files,
 unintended files (e.g. .DS_Store), agent-attribution leakage. An approve requires a
-clean sweep. Large files: list every added or changed file of 1 MiB or more with its
-size and reason (it lands only with the owner's explicit confirmation); a file of
-50 MiB or more is a blocker. Agent-attribution leakage is its own class because the
+clean sweep. Large files: by default every file stays at its original size, so do not
+ask for a file to be shrunk, split or dropped; list every added or changed file of
+1 MiB or more with its size and reason for the owner (it lands only with the owner's
+explicit confirmation); a file of 50 MiB or more is a blocker. Agent-attribution leakage is its own class because the
 agent writes it itself and will not find it by searching for other people's secrets:
 an assistant session URL in a commit trailer or PR body is a private endpoint with an
 opaque identifier, and it reaches the remote in the same motion as the change.
