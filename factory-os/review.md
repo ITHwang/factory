@@ -265,7 +265,8 @@ Your standard set — the Scope line below may narrow or widen it:
    plus untracked files — git diff never shows them: list them with
    git status --porcelain and read each directly (skip work-orders/ paths).
    A credentials file such as .env is a finding by its path alone: list the change
-   with git diff --name-status first and never open one.
+   with git diff --name-status first, keep credentials files out of the diff with an
+   exclude pathspec, and never open one.
    In a multi-repo change run BOTH commands in EACH repo: a superproject diff
    shows a submodule only as a pointer bump.
 2. related source code in the repository
@@ -274,7 +275,7 @@ Your standard set — the Scope line below may narrow or widen it:
    edits is artifact under review, not reference to trust — the diff decides,
    not the folder.
 4. review history: the bundle's reviews/ and docs/done/*/reviews/
-Keep work-order files closed. If the recorded scope names a work-order document
+Keep work-order files and the to-do list closed. If the recorded scope names a work-order document
 as the deliverable, read only its separate zero-context diff and keep everything
 else on those paths blind. You have no access to the implementer's session.
 
@@ -298,7 +299,7 @@ an assistant session URL in a commit trailer or PR body is a private endpoint wi
 opaque identifier, and it reaches the remote in the same motion as the change.
 
 Scope for this review: <the blinded globs and sources, including
-`docs/**/work-orders/**` and `implementer-session` — any named artifact
+`docs/**/work-orders/**`, `implementer-session` and the to-do list — any named artifact
 diff exception, what to read first, and which documents are under review>.
 Put the globs and any exception on the round header's Blinded: line.
 On Read:, list what you actually opened by path or glob, and any message you received, by sender.
@@ -317,7 +318,7 @@ file per review loop, append-only, never deleted, no WO links):
 # Review: <change title>
 
 ## Round N — YYYY-MM-DD — verdict: approve | request-changes
-Blinded: docs/**/work-orders/** · implementer-session [+ <further sources or globs>] [except diff: <named artifact path>]
+Blinded: docs/**/work-orders/** · implementer-session · <FACTORY_ROOT>/output/todo.tsv [+ <further sources or globs>] [except diff: <named artifact path>]
 Read: <paths or globs you actually opened, e.g. docs/permanent/br002-*.md · src/**> [· messages received, by sender]
 | # | severity | where | requirement | failure scenario |
 |---|----------|-------|-------------|------------------|

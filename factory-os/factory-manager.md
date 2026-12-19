@@ -129,10 +129,11 @@ that use the resource coordinate through the same lock, with one acquisition
 per job. Start only when the lock is held and the live capacity check passes.
 Release the lock when the job finishes or fails. Keep lock state out of Git.
 
-**The to-do list is a shared resource.** An agent appends one line in a single append
-write (`>>`), never by rewriting the file. The FM changes a line only while holding the
-list's lock, the directory `$FACTORY_ROOT/output/todo.lock` made with `mkdir`, which an
-appender also takes when it creates the file and writes the header line.
+**The to-do list is a shared resource.** Every write to it goes through the shared
+[`todo.py`](../scripts/README.md#to-do-script), which holds the list's lock (an
+exclusive `fcntl.flock` on `output/todo.lock` in the Factory checkout, left in place)
+for each write: `add` appends one line, and writes the header line when it creates the
+file; `close`, the FM's, marks a line done. No agent edits the file by hand.
 
 **macOS implementation.** Use a single launcher with an exclusive
 [`fcntl.flock`](https://docs.python.org/3/library/fcntl.html#fcntl.flock) lock on

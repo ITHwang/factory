@@ -455,7 +455,8 @@ The Factory keeps one to-do list for every project: `$FACTORY_ROOT/output/todo.t
 in the Factory checkout's Git-ignored output folder. It is never committed. Any
 agent in the Factory may append one line; only the FM changes or closes a line.
 One line per item; fields are separated by tabs, with no tab or line break inside
-a field. The first line names the columns.
+a field. The first line names the columns. Write it only with the shared
+[`todo.py`](../scripts/README.md#to-do-script).
 
 | Column | Holds |
 |---|---|
