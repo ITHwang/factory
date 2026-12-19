@@ -1,6 +1,6 @@
 # Documentation — the Factory OS data model
 
-> Last updated: 2026-12-08
+> Last updated: 2026-12-18
 
 ## TL;DR
 
@@ -424,7 +424,7 @@ docs root, and a finished BR's bundle moves to `docs/done/`:
 
 | Collection | Holds | Note |
 |---|---|---|
-| `docs/<nnn>-<slug>/` *(several at a time)* | An active BR's bundle: `business-requirement.md` (charter + work tree + CL) · `feature-requirements/<nnn>-<title>.md` · `work-orders/<nnn>-<title>.md` (active at root, done in `done/`) · `reviews/<YYMMDD-HHMM>-review-<change-slug>.md` (the reviewer's append-only judgment history; unlinked to `work-orders/` by design — [blind review](review.md#adversarial-blind-review)) · `reports/` (the final reports, one file each: the human interface; next section) | No `active/` wrapper |
+| `docs/<nnn>-<slug>/` *(several at a time)* | An active BR's bundle: `business-requirement.md` (charter + work tree + CL) · `feature-requirements/<nnn>-<title>.md` · `work-orders/<nnn>-<title>.md` (active at root, done in `done/`) · `reviews/<YYMMDD-HHMM>-review-<change-slug>.md` (the reviewer's append-only judgment history; unlinked to `work-orders/` by design — [blind review](review.md#adversarial-blind-review)) · `reports/` (the final reports, one file each, their images in `assets/`: the human interface; next section) | No `active/` wrapper |
 | `docs/done/` | One bundle per finished BR (`git mv` target when its gate is checked) | Each a frozen record: only its fix-only WOs add to it |
 | `docs/README.md` | The thin map: operational pointer, folder tour, ID/minting rules, the BR list + BR-level tombstones | Each active BR's charter holds its own Work tree |
 | `docs/permanent/` | State axis: all projections | Each doc's header declares its coverage contract (abstracting / total / reference) and slice |
@@ -455,8 +455,9 @@ docs root, and a finished BR's bundle moves to `docs/done/`:
 - **Writing and delivery** follow the shared [reporting guidance](reporting.md).
   The project records any local preferences in its own guidance.
 - **One place for finals.** A work order has one or more final reports. Track
-  each new final report as a single HTML file in the BR bundle's `reports/`,
-  indexed by `reports/README.md`. Keep existing reports in their current
+  each new final report as a single Markdown file in the BR bundle's `reports/`,
+  indexed by `reports/README.md`, with its images in
+  `reports/assets/<report-name>/`. Keep existing reports in their current
   formats and paths. Drafts stay in the ignored output folder.
 - **Decisions go in the record.** Record a decision made while reviewing a report
   as a CL row.

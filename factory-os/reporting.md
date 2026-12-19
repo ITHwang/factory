@@ -1,11 +1,11 @@
 # Reporting to the owner
 
-> Last updated: 2026-12-14
+> Last updated: 2026-12-18
 
 ## TL;DR
 
 Use this guide when briefing the owner in chat, choosing how to deliver a
-report, or preparing the final HTML. The [Factory Manager guide](factory-manager.md)
+report, or preparing a final report. The [Factory Manager guide](factory-manager.md)
 defines who handles owner communication. The [documentation guide](documentation.md#reports--where-agents-write-for-humans)
 defines where final reports are stored and indexed.
 
@@ -29,6 +29,9 @@ defines where final reports are stored and indexed.
 - Use a live review page when the owner can reach it, or a single
   file the owner can open and respond to in chat. Either may load resources
   from the internet.
+- **Reports made for one review stay out of git.** Mint proposals, implementation
+  round reports, push proposals and similar reports are Lavish pages or files like
+  them. Write them in the project's ignored output folder and never commit them.
 
 ### Preparing a report
 
@@ -46,7 +49,8 @@ defines where final reports are stored and indexed.
 
 ### Final reports
 
-- Save each new final report as a single HTML file.
+- Save each new final report as a single Markdown file. To review it as a page, render it into the ignored output folder; never commit the page.
+- Put a final report's images in `reports/assets/<report-name>/` and link them with relative paths. When rendering it as a page, carry its images into the page.
 - **One current report per topic.** A revision updates it in place; git keeps the old versions. Every path the owner already
   opens stays current.
 - **Drafts are consolidated before review.** Reports written during implementation are drafts. Before a WO's review, its agent
