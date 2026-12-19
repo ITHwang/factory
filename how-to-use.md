@@ -1,6 +1,6 @@
 # How to Use The Factory
 
-> Last updated: 2026-12-14
+> Last updated: 2026-12-19
 
 ## TL;DR
 
@@ -82,7 +82,7 @@ before repairing it. Test calls should be non-mutating.
   settings guide lists; leave the owner's other settings alone. Verify calls with harmless
   arguments and check there is no blanket interpreter or shell permission
   added for Factory. See the [settings checklist](.claude/README.md).
-- [ ] Run both shared tool help commands from the worker's directory and
+- [ ] Run the three shared tools' help commands from the worker's directory and
   verify one hygiene scan against disposable test data. Run merge regression
   tests or an authorized dry run, never a real merge as a setup test.
 - [ ] Record the Factory revision and each check as pass, fail, or not run;
@@ -99,7 +99,7 @@ merged Factory change needs no rerun; see [Factory updates](#factory-updates).
 - [ ] Confirm the workspace, checkout and GitHub remote match the intended
   project. Confirm agent tab working directories and worktree assignments.
 - [ ] Confirm the shared Claude rules are effective and the project file adds
-  only project-specific settings. From a worker tab verify both shared tool
+  only project-specific settings. From a worker tab verify the three shared tools'
   invocations and that hygiene targets this repository, not the Factory.
 - [ ] Inspect the actual GitHub branch protection, squash settings, workflows,
   and configured required checks. Record what is required, what ran and what

@@ -32,7 +32,7 @@ def field(name, value):
     value = value.strip()
     if not value:
         raise SystemExit(f"todo.py: {name} is empty")
-    if "\t" in value or "\n" in value or "\r" in value:
+    if "\t" in value or len((value + "x").splitlines()) != 1:
         raise SystemExit(f"todo.py: {name} holds a tab or a line break")
     return value
 
@@ -58,22 +58,29 @@ def add(todo, args):
     print(f"Added to {todo}: {row[3]}")
 
 
-def close(todo, args):
+def set_status(todo, number, done):
+    """Mark the item on line `number` (counted as `cat -n` does, header 1) done or open."""
     with locked(todo):
         if not todo.exists():
             raise SystemExit(f"todo.py: {todo} does not exist")
-        lines = todo.read_text(encoding="utf-8").splitlines(keepends=True)
-        if not 1 <= args.line < len(lines):
-            raise SystemExit(f"todo.py: no item on line {args.line} (the header is line 0)")
-        cells = lines[args.line].rstrip("\n").split("\t")
+        lines = todo.read_text(encoding="utf-8").split("\n")
+        if lines and lines[-1] == "":
+            lines.pop()
+        if not 2 <= number <= len(lines):
+            raise SystemExit(f"todo.py: no item on line {number} (the header is line 1)")
+        cells = lines[number - 1].split("\t")
         if len(cells) != len(COLUMNS):
-            raise SystemExit(f"todo.py: line {args.line} does not have {len(COLUMNS)} columns")
-        cells[-1] = f"done {datetime.date.today().isoformat()}"
-        lines[args.line] = "\t".join(cells) + "\n"
+            raise SystemExit(f"todo.py: line {number} does not have {len(COLUMNS)} columns")
+        if done and cells[-1] != "open":
+            raise SystemExit(f"todo.py: line {number} is already {cells[-1]}")
+        if not done and cells[-1] == "open":
+            raise SystemExit(f"todo.py: line {number} is already open")
+        cells[-1] = f"done {datetime.date.today().isoformat()}" if done else "open"
+        lines[number - 1] = "\t".join(cells)
         temporary = todo.with_name(todo.name + ".new")
-        temporary.write_text("".join(lines), encoding="utf-8")
+        temporary.write_text("\n".join(lines) + "\n", encoding="utf-8")
         os.replace(temporary, todo)
-    print(f"Closed line {args.line}: {cells[3]}")
+    print(f"{'Closed' if done else 'Reopened'} line {number}: {cells[3]}")
 
 
 def main():
@@ -86,10 +93,14 @@ def main():
     adding.add_argument("--item", required=True, help="what, in one sentence")
     adding.add_argument("--why", required=True, help="the reason, in one sentence")
     adding.add_argument("--by", required=True, help="the ID of the agent adding it")
-    closing = commands.add_parser("close", help="mark an item done (the FM only)")
-    closing.add_argument("line", type=int, help="the item's line number; the header is line 0")
+    for name, text in (("close", "mark an item done (the FM only)"), ("reopen", "undo a close (the FM only)")):
+        command = commands.add_parser(name, help=text)
+        command.add_argument("line", type=int, help="the item's line number, as cat -n shows it (the header is 1)")
     args = parser.parse_args()
-    (add if args.command == "add" else close)(args.file, args)
+    if args.command == "add":
+        add(args.file, args)
+    else:
+        set_status(args.file, args.line, args.command == "close")
 
 
 if __name__ == "__main__":

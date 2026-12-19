@@ -79,7 +79,7 @@ holds for every way to delete.
 ## Verify the effective rules
 
 Inspect both layers. A `deny` or `ask` can take precedence over an `allow`.
-Run `printenv FACTORY_ROOT` and both tools with `--help`, by absolute path, in
+Run `printenv FACTORY_ROOT` and the three shared tools with `--help`, by absolute path, in
 the FM session and a real project worker tab, and confirm no prompt appears. A
 command that contains `$FACTORY_ROOT` is never matched: Claude Code refuses to
 pre-approve a command with a variable in it, so agents always type the

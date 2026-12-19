@@ -108,11 +108,13 @@ uses only the Python 3 standard library. From anywhere:
 uv run <FACTORY_ROOT>/scripts/todo.py add --project <repository or factory> \
   --kind <delete|decide|later|routine> --item "<what>" --why "<why>" --by <agent ID>
 uv run <FACTORY_ROOT>/scripts/todo.py close <line>
+uv run <FACTORY_ROOT>/scripts/todo.py reopen <line>
 ```
 
 Any agent may run `add`. Only the FM runs `close`, which marks the item on that line
-(the header is line 0) `done` with today's date. A field may not be empty or hold a tab
-or a line break.
+`done` with today's date, and `reopen`, which undoes a close. Lines are numbered as
+`cat -n` shows them, the header line 1. A field may not be empty or hold a tab or a
+line break. To change a line, the FM closes it and adds the new one.
 
 ## Maintaining Python tools
 
@@ -132,7 +134,8 @@ The root `.python-version` pins the tests to Python 3.15, the tools' floor.
 The hygiene tests build independent fixture repositories in
 `output/hygiene-tests/`. The fixtures contain synthetic data and remain
 available for inspection and owner cleanup. The merge sync tests use synthetic
-local Git repositories in `output/merge-sync-tests/`.
+local Git repositories in `output/merge-sync-tests/`. The to-do tests write synthetic
+lists in `output/todo-tests/`.
 
 ## Shell scripts
 

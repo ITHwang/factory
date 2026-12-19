@@ -42,16 +42,26 @@ class TodoTest(unittest.TestCase):
     def test_refuses_tabs_line_breaks_and_unknown_kinds(self):
         self.assertNotEqual(self.add("a\tb").returncode, 0)
         self.assertNotEqual(self.add("a\nb").returncode, 0)
+        self.assertNotEqual(self.add("a\u2028b").returncode, 0)
+        self.assertNotEqual(self.add("a\x0cb").returncode, 0)
         self.assertNotEqual(self.add("x", kind="soon").returncode, 0)
         self.assertFalse(self.todo.exists())
 
     def test_close_marks_only_that_line_done(self):
         self.add("one")
         self.add("two")
-        self.assertEqual(self.run_todo("close", "2").returncode, 0)
+        self.assertEqual(self.run_todo("close", "3").returncode, 0)
         self.assertEqual([row[-1] for row in self.rows()], ["status", "open", f"done {TODAY}"])
-        self.assertNotEqual(self.run_todo("close", "0").returncode, 0)
         self.assertNotEqual(self.run_todo("close", "3").returncode, 0)
+        self.assertNotEqual(self.run_todo("close", "1").returncode, 0)
+        self.assertNotEqual(self.run_todo("close", "4").returncode, 0)
+
+    def test_reopen_undoes_a_close(self):
+        self.add("one")
+        self.run_todo("close", "2")
+        self.assertEqual(self.run_todo("reopen", "2").returncode, 0)
+        self.assertEqual(self.rows()[1][-1], "open")
+        self.assertNotEqual(self.run_todo("reopen", "2").returncode, 0)
 
     def test_parallel_adds_keep_every_line_and_one_header(self):
         threads = [threading.Thread(target=self.add, args=(f"item {n}",)) for n in range(12)]
