@@ -88,8 +88,9 @@ can decide, assign work, and hold each approval gate.
 - **Owner approvals come down one line.** An owner approval is valid only as relayed by the FM, directly or down the
   agent's parent line, quoting the owner's words and scope. An agent never acts on an approval relayed by anyone else.
 - **The FM keeps the whole tree.** It knows every agent's status and regulates the tree by judgment: how many, how
-  deep, when to stop or redirect one. There is no fixed cap.
-- **Divide well; do not fence.** Isolation comes from well-divided tasks, not from fencing agents into folders. Conflicts still
+  deep, when to stop or redirect one. There is no fixed cap. It reads the to-do list's new lines as they come and takes
+  each `decide` line to the owner.
+- **Divide well; do not fence.** Isolation comes from well-divided tasks, not from fencing agents into folders within a project. Conflicts still
   happen: raise them early with whoever can resolve them, the FM included.
 - **Every rule binds every agent, at every level.**
 
@@ -127,6 +128,11 @@ which jobs share the resource and how to take its lock. All agents and worktrees
 that use the resource coordinate through the same lock, with one acquisition
 per job. Start only when the lock is held and the live capacity check passes.
 Release the lock when the job finishes or fails. Keep lock state out of Git.
+
+**The to-do list is a shared resource.** An agent appends one line in a single append
+write (`>>`), never by rewriting the file. The FM changes a line only while holding the
+list's lock, the directory `$FACTORY_ROOT/output/todo.lock` made with `mkdir`, which an
+appender also takes when it creates the file and writes the header line.
 
 **macOS implementation.** Use a single launcher with an exclusive
 [`fcntl.flock`](https://docs.python.org/3/library/fcntl.html#fcntl.flock) lock on

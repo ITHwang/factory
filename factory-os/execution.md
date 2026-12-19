@@ -342,7 +342,8 @@ node. Five rules keep it sane:
   - **Nothing in the worktree links into the main checkout.** The main checkout's
     git-ignored state is read-only by default: the agent reads it by absolute path,
     or copies in only the inputs a tool needs. Writes stay in the worktree by default.
-    Some cases may need to write to a shared area in the main checkout.
+    Some cases may need to write to a shared area in the main checkout. The Factory's
+    [to-do list](documentation.md#the-to-do-list) is one such area.
   - **Before removing the worktree, saving its outputs is required:** its output
     directory is the single ignored `output/` at the worktree root. Move it, if
     present, to the main checkout's `output/worktrees/<branch>/`;

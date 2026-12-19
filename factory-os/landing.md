@@ -57,7 +57,9 @@ reserved for the owner through the Factory Manager.
    verification and CI/CD settings.
    The size rule applies again: every file of 1 MiB or more is raised with the owner
    directly, and the push proposal report names it with the owner's confirmation;
-   nothing of 50 MiB or more lands.
+   nothing of 50 MiB or more lands. A credentials file such as `.env` is a finding by
+   its path alone, and is never opened
+   ([what the reviewer sees](review.md#what-the-reviewer-sees--and-never-sees)).
 
    See the [shared scripts guide](../scripts/README.md#hygiene-checker) for the
    command, required inputs, and exit codes.

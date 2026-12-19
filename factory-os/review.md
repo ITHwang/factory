@@ -62,6 +62,10 @@ review scope and points directly to the evidence the reviewer may open.
      `git status --porcelain` and read each directly, skipping work-order paths —
      for untracked files the skip *is* discipline, the one spot construction
      cannot cover.
+   - **Credentials files are never opened.** A credentials file such as `.env` in
+     the change, tracked or untracked, is a finding by its path alone: list the
+     change with `git diff --name-status` first, and keep credentials files out of
+     every content read with an exclude pathspec.
    - **A named commit, the working tree checked too.** The implementer commits before each
      round, on a clean tree, so the diff is the base up to that commit and the verdict names
      the commit it reviewed. The reviewer still runs `git status --porcelain` at the start and
@@ -94,7 +98,9 @@ review scope and points directly to the evidence the reviewer may open.
 
 ### The blind is the floor; scope is per change
 
-- **The floor.** Always exclude the implementer's session. Use
+- **The floor.** Always exclude the implementer's session and the
+  [to-do list](documentation.md#the-to-do-list); a reviewer never opens the list, and
+  when the review needs a line from it, the brief quotes that line. Use
   the work-order path exclusion in the normal implementation review, including
   when it moves the work order to `done/`.
 - **Work-order artifact review.** When creating or revising a work-order
@@ -258,6 +264,8 @@ Your standard set — the Scope line below may narrow or widen it:
    git diff <base> <review-commit> -- . ':(exclude)docs/**/work-orders/**'
    plus untracked files — git diff never shows them: list them with
    git status --porcelain and read each directly (skip work-orders/ paths).
+   A credentials file such as .env is a finding by its path alone: list the change
+   with git diff --name-status first and never open one.
    In a multi-repo change run BOTH commands in EACH repo: a superproject diff
    shows a submodule only as a pointer bump.
 2. related source code in the repository
