@@ -57,7 +57,7 @@ can decide, assign work, and hold each approval gate.
   FM. Beyond these kinds and the roles and rules Factory OS sets (the blind reviewer, the owner's approval gates, the
   lander), every other job, role and way of organizing agents is decided by the FM and deep agents, case by case and
   project by project. A parent may give its children roles or jobs.
-- **The FM's model.** When the FM runs on the Claude backend, it uses Opus 5.5 at medium effort, until the owner changes it.
+- **The FM's model.** When the FM runs on the Claude backend, it uses the latest Opus model at medium effort, until the owner changes it.
 - **Backend, model, and effort.** Subagents use the FM's backend by
   default. Choose a different backend when the case calls for it. Select the
   specific model and reasoning effort separately for the task.
