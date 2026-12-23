@@ -1,6 +1,6 @@
 # Factory Manager — coordinating the Factory and its projects
 
-> Last updated: 2026-12-19
+> Last updated: 2026-12-23
 
 ## TL;DR
 
