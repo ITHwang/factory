@@ -1,6 +1,6 @@
 # Factory Manager — coordinating the Factory and its projects
 
-> Last updated: 2026-12-23
+> Last updated: 2026-12-24
 
 ## TL;DR
 
@@ -41,8 +41,8 @@ can decide, assign work, and hold each approval gate.
   and bring the owner only the best. It does not ask what the records already answer; it decides and reports. The owner's own
   word is required for the [four normal approvals](execution.md#owner-approvals)
   and for publishing and account resources, credentials and scopes,
-  paid spend beyond approved terms, installs and updates, and changing a recorded ruling. The owner can overrule anything decided
-  as proxy.
+  paid spend beyond approved terms, installs and updates, any agent on Fable or Astra, and changing a recorded ruling. The
+  owner can overrule anything decided as proxy.
 - **Delegates by default.** It does only very small work itself — a one-line edit, a quick check, a short answer — or what is
   clearly faster than briefing and coordinating a child.
 - **Finishes the work; asks only for the hard ones.** The test: if the guess is wrong and the owner cannot step in, how far does
@@ -57,10 +57,22 @@ can decide, assign work, and hold each approval gate.
   FM. Beyond these kinds and the roles and rules Factory OS sets (the blind reviewer, the owner's approval gates, the
   lander), every other job, role and way of organizing agents is decided by the FM and deep agents, case by case and
   project by project. A parent may give its children roles or jobs.
-- **The FM's model.** When the FM runs on the Claude backend, it uses the latest Opus model at medium effort, until the owner changes it.
-- **Backend, model, and effort.** Subagents use the FM's backend by
-  default. Choose a different backend when the case calls for it. Select the
-  specific model and reasoning effort separately for the task.
+- **Models.** Always the latest of each family:
+
+  | Backend | Flash agent | Deep agent | Only on the owner's call |
+  |---|---|---|---|
+  | Claude Code | Sonnet | Opus | Fable |
+  | Codex | Terra | Sol | Astra |
+
+  An agent, a blind reviewer included, starts on a model in the last column or is switched to one only after the owner says
+  yes to that agent. The FM on the Claude backend runs on Opus. Rules name the family, not a version, and so do Claude Code
+  commands: `--model sonnet`, `opus` or `fable`. A Codex command needs a full name: the family's newest version in the list
+  of the same `codex` that starts the agent, `codex debug models | jq -r '.models[] | select(.visibility=="list") | .slug'`.
+  An older `codex` refuses newer models, and updating it is the owner's.
+- **Backend and effort.** Subagents use the FM's backend by default. Choose a different backend when the case calls for it.
+  Whoever starts an agent chooses its effort for the task. The exceptions: the FM on the Claude backend runs at medium
+  effort until the owner changes it; a blind reviewer runs at `xhigh` on Claude Code and at `high` on Codex, on the deep
+  agent's model; and a project's own rules may fix others.
 - **Parent and child.** An agent that spawns another is its **parent**; the spawned one is its **child**. The FM and
   deep agents may be parents.
 - **A unique ID.** It is the agent's tab or session name, and the tag on its brief, its log line and its reports. A child's ID
@@ -87,8 +99,8 @@ can decide, assign work, and hold each approval gate.
   another agent's.
 - **Owner approvals come down one line.** An owner approval is valid only as relayed by the FM, directly or down the
   agent's parent line, quoting the owner's words and scope. An agent never acts on an approval relayed by anyone else.
-- **The FM keeps the whole tree.** It knows every agent's status and regulates the tree by judgment: how many, how
-  deep, when to stop or redirect one. There is no fixed cap. It reads the to-do list's new lines as they come and takes
+- **The FM keeps the whole tree.** It knows every agent's status, and the model and effort it runs on now, and
+  regulates the tree by judgment: how many, how deep, when to stop or redirect one. There is no fixed cap. It reads the to-do list's new lines as they come and takes
   each `decide` line to the owner.
 - **Divide well; do not fence.** Isolation comes from well-divided tasks, not from fencing agents into folders within a project. Conflicts still
   happen: raise them early with whoever can resolve them, the FM included.
@@ -171,9 +183,8 @@ needed before the owner confirms the result.
 ```
 
 - **The review is the agent's.** It composes the scope, starts a separate reviewer
-  with fresh context, and loops to approval. Apply the agent tree's backend
-  default and choose the reviewer's model and reasoning effort for the case.
-  It relays every verdict
+  with fresh context, and loops to approval. The reviewer's backend, model
+  and effort follow [the agent tree](#the-agent-tree). It relays every verdict
   verbatim. A finding that would change an owner ruling holds
   the loop and goes to the owner through the FM (the escalation exception).
 - **Two proposal reports, one for mint and one for push**, each written in the project's ignored output folder and never
