@@ -259,6 +259,8 @@ Lives in the owning bundle at `reviews/<YYMMDD-HHMM>-review-<change-slug>.md`:
 implementer's context):
 
 ```text
+From <sender ID>, your parent, not the owner.
+
 Perform an adversarial blind review (ABR) of the implementation. Assume defects
 exist.
 

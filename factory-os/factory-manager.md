@@ -129,7 +129,8 @@ can decide, assign work, and hold each approval gate.
 This section concerns assignments between agents. The owner-facing meaning of
 brief is defined in [Reporting to the owner](reporting.md#reports).
 
-One bespoke brief per child, never templated and never a placeholder. It says who the child is (its ID and its parent), what to
+One bespoke brief per child, never templated and never a placeholder. It opens with [who is speaking](#the-agent-tree), then says
+who the child is (its ID and its parent), what to
 read first and in what order, what to produce and where, the limits, the report to write back, a timebox, and the closing line
 "reply DONE <path>". When the child works in a worktree, the brief names the worktree with the work order. The parent reads the
 child's report and checks the evidence when needed.
@@ -184,8 +185,8 @@ If the host cannot enforce the restriction, stop and tell the owner.
 
 ## The work order, end to end
 
-A work order is run by its **assigned agent**: the FM, or an agent that the
-FM or the owner assigns. The FM handles the four normal
+A work order is run by its **assigned agent**: the FM, or a deep agent that
+the FM or the owner assigns. The FM handles the four normal
 [owner approvals](execution.md#owner-approvals): mint, implementation, push,
 and merge. When the owner works directly with the assigned agent, that agent
 takes them to the owner itself and briefs the FM on each. The implementation
