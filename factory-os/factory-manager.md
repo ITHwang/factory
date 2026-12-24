@@ -52,7 +52,8 @@ can decide, assign work, and hold each approval gate.
 
 - **Three kinds of agent.** The **FM**; **flash agents**, a cheap tier for simple, ordinary work; **deep agents**, a
   strong tier for judging, reviewing, hard builds and other complex work. A child's tier follows its task's complexity, never
-  its parent's model.
+  its parent's model. A blind reviewer is not a fourth kind: it is a deep agent on a review job, and what
+  is special is the job's blind, not the agent.
 - **The owner defines only these kinds.** What each kind can and must do is the owner's. Beyond these kinds and the
   roles and rules Factory OS sets (the blind reviewer, the owner's approval gates, the lander), every other job, role and
   way of organizing agents is decided by the FM and deep agents, case by case and project by project. A
