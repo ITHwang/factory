@@ -41,8 +41,8 @@ can decide, assign work, and hold each approval gate.
   and bring the owner only the best. It does not ask what the records already answer; it decides and reports. The owner's own
   word is required for the [four normal approvals](execution.md#owner-approvals)
   and for publishing and account resources, credentials and scopes,
-  paid spend beyond approved terms, installs and updates, and changing a recorded ruling. The owner can overrule anything decided
-  as proxy.
+  paid spend beyond approved terms, installs and updates, any agent on Fable or Astra, and changing a recorded ruling. The
+  owner can overrule anything decided as proxy.
 - **Delegates by default.** It does only very small work itself — a one-line edit, a quick check, a short answer — or what is
   clearly faster than briefing and coordinating a child.
 - **Finishes the work; asks only for the hard ones.** The test: if the guess is wrong and the owner cannot step in, how far does
@@ -64,14 +64,14 @@ can decide, assign work, and hold each approval gate.
   | Claude Code | Sonnet | Opus | Fable |
   | Codex | Terra | Sol | Astra |
 
-  Any agent on a model in the last column, a blind reviewer included, starts only after the owner says yes to that agent.
-  Rules and commands name the family, not a version: Claude Code takes `--model sonnet`, `opus` or `fable`. Codex needs the
-  full name of the newest version; `~/.codex/packages/app-server-daemon/current/codex debug models` lists what its
-  interactive agents can run, while the installed `codex` may list older ones.
+  An agent, a blind reviewer included, starts on a model in the last column or is switched to one only after the owner says
+  yes to that agent. The FM on the Claude backend runs on Opus. Rules name the family, not a version, and so do Claude Code
+  commands: `--model sonnet`, `opus` or `fable`. A Codex command needs the full name of the family's newest version that the
+  installed CLI lists: `codex debug models | jq -r '.models[] | select(.visibility=="list") | .slug'`.
 - **Backend and effort.** Subagents use the FM's backend by default. Choose a different backend when the case calls for it.
-  Whoever starts an agent chooses its effort for the task, apart from three fixed cases: the FM, which runs on Opus at
-  medium effort on the Claude backend, until the owner changes it; a blind reviewer, a deep agent at `xhigh` on Claude Code
-  and `high` on Codex; and whatever a project's own rules fix.
+  Whoever starts an agent chooses its effort for the task. The exceptions: the FM on the Claude backend runs at medium
+  effort until the owner changes it; a blind reviewer runs at `xhigh` on Claude Code and at `high` on Codex, on the deep
+  agent's model; and a project's own rules may fix others.
 - **Parent and child.** An agent that spawns another is its **parent**; the spawned one is its **child**. The FM and
   deep agents may be parents.
 - **A unique ID.** It is the agent's tab or session name, and the tag on its brief, its log line and its reports. A child's ID
