@@ -99,8 +99,9 @@ The BR's working state. Repeat per work item:
   progress. Work orders follow that process. [Orbit
   engineering](orbit-engineering.md) is one way to organize those checks.
   The **[review loop](review.md#adversarial-blind-review)** runs before landing. The
-  Factory Manager handles the [normal approvals](#owner-approvals) and brings the
-  owner any specific decision that needs them.
+  Factory Manager, or the assigned agent when the owner is working with it,
+  handles the [normal approvals](#owner-approvals) and brings the owner any
+  specific decision that needs them.
 - **The owner confirms implementation before the first commit.** From mint
   through implementation, keep the WO's changes uncommitted. Once the owner
   confirms the result, [consolidate the final reports](reporting.md#final-reports),

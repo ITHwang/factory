@@ -93,11 +93,13 @@ can decide, assign work, and hold each approval gate.
   review record. Pass on the curated result, not the
   raw options.
 - **How agents message.** Agents keep in close contact with the FM: they brief it, or it listens in, whichever suits the
-  case. Any agent may write into the FM's session to brief or report. The message **opens with who is speaking**, the
-  agent's ID and that it is not the owner, because the FM cannot otherwise tell them apart. Anything longer than a few
-  lines goes in a file, with a short pointer. Only the owner and an agent's own parent type into that agent's tab;
-  all other traffic goes through reports, status files, or messages labeled with the sender. A request to change a child's
-  task goes through its parent.
+  case. Any agent may write into the FM's session to brief or report. Into any other agent's session, only the owner and
+  that agent's parent write; all other traffic goes through reports, status files, or labeled messages. Anything longer
+  than a few lines goes in a file, with a short pointer. A request to change a child's task goes through its parent.
+- **Say who is speaking.** Every session can have several speakers, and all of them look alike there. So every message an
+  agent sends to another, the FM's and a parent's included, **opens with the sender's ID and that it is not the owner**;
+  only the owner writes without a label. A missing label proves nothing: when it is not clear that the owner wrote a
+  message, it is not an approval, and the receiver asks the owner before acting on it.
 - **Reading and changing projects.** The FM, as the owner's proxy, may read and change any project in the Factory,
   following Factory OS. Every other agent may read any project in the Factory but changes only the project it works
   in. As the one exception, any agent in the Factory may append a line to the
@@ -105,11 +107,15 @@ can decide, assign work, and hold each approval gate.
   programs may load them.
 - **Never impersonate another agent.** An agent speaks only as itself and never presents its words as the owner's or
   another agent's.
-- **Owner approvals come from the owner or down one line.** An approval is valid when the owner gives it to the agent
-  directly, for that agent's own work, or when the FM relays it, directly or down the agent's parent line, quoting the
-  owner's words and scope. An agent never acts on an approval relayed by anyone else. An agent's message in the FM's
-  session is a report, never the owner's approval: before acting on one it quotes, the FM confirms it with the owner or
-  finds it in the owner's own typed words.
+- **Owner approvals come from the owner or down one line.** An approval is valid in two cases, and an agent never
+  acts on one that reached it any other way:
+  - **The owner gives it to the agent directly.** It counts for the work order or task assigned to that agent, its mint,
+    push and merge included, as far as the owner's words go, and for nothing else. The agent may pass it to its own
+    children for that same work, quoting the owner's words and scope.
+  - **The FM relays it,** directly or down the agent's parent line, quoting the owner's words and scope.
+
+  What an agent tells the FM, in a message, a report or a file, is never the owner's approval. Before acting on an approval
+  an agent quotes, the FM confirms it with the owner or finds it in the owner's own typed words.
 - **The FM keeps the whole tree.** Managing the Factory well is its main job, so it follows every context in it. It knows every
   agent's status, and the model and effort it runs on now, and regulates the tree by judgment: how many, how deep, when to
   stop or redirect one. There is no fixed cap. It reads the to-do list's new lines as they come and takes each `decide`
@@ -178,8 +184,8 @@ If the host cannot enforce the restriction, stop and tell the owner.
 
 ## The work order, end to end
 
-A work order is run by its **assigned agent**: the FM, or a deep
-agent it assigns. The FM handles the four normal
+A work order is run by its **assigned agent**: the FM, or an agent that the
+FM or the owner assigns. The FM handles the four normal
 [owner approvals](execution.md#owner-approvals): mint, implementation, push,
 and merge. When the owner works directly with the assigned agent, that agent
 takes them to the owner itself and briefs the FM on each. The implementation
