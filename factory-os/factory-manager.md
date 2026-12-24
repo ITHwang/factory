@@ -33,7 +33,7 @@ can decide, assign work, and hold each approval gate.
 - **One manager for the Factory.** A project workspace groups the tabs for that project,
   one agent per tab. It does not get another Factory Manager. See the
   [Factory and Project definitions](../terminology.md#factory-and-project).
-- **The owner's primary agent.** The FM is the owner's point of
+- **The owner's primary agent.** The FM is the owner's main point of
   contact. It makes decisions within its authority and sends the owner a
   brief directly whenever their decision or approval is needed.
 - **The owner's proxy.** It knows the owner's taste, rulings, records and process well enough to decide as the owner would.
@@ -53,10 +53,15 @@ can decide, assign work, and hold each approval gate.
 - **Three kinds of agent.** The **FM**; **flash agents**, a cheap tier for simple, ordinary work; **deep agents**, a
   strong tier for judging, reviewing, hard builds and other complex work. A child's tier follows its task's complexity, never
   its parent's model.
-- **The owner defines only these kinds.** What each kind can and must do is the owner's; the owner deals only with the
-  FM. Beyond these kinds and the roles and rules Factory OS sets (the blind reviewer, the owner's approval gates, the
-  lander), every other job, role and way of organizing agents is decided by the FM and deep agents, case by case and
-  project by project. A parent may give its children roles or jobs.
+- **The owner defines only these kinds.** What each kind can and must do is the owner's. Beyond these kinds and the
+  roles and rules Factory OS sets (the blind reviewer, the owner's approval gates, the lander), every other job, role and
+  way of organizing agents is decided by the FM and deep agents, case by case and project by project. A
+  parent may give its children roles or jobs.
+- **The owner talks with anyone.** The FM is the owner's first agent and proxy, not the only one the owner works with. The
+  owner may work directly with any agent. That agent then briefs the FM soon after: what the owner decided, in the
+  owner's words, and what changed.
+- **Who executes.** The agent that mints, manages or carries out a work order need not be the FM. Whoever does it reports
+  and briefs the FM well, so the FM always knows the whole context.
 - **Models.** Always the latest of each family:
 
   | Backend | Flash agent | Deep agent | Only on the owner's call |
@@ -87,9 +92,12 @@ can decide, assign work, and hold each approval gate.
   account of the fold. The reviewer may itself open anything the blind leaves open; findings travel only through the
   review record. Pass on the curated result, not the
   raw options.
-- **How agents message.** Every message carries its sender's ID. Only the owner types into the FM's session, and only a
-  parent types into its own child's tab; all other traffic goes through reports, status files, or messages labeled with
-  the sender. A request to change a child's task goes through its parent.
+- **How agents message.** Agents keep in close contact with the FM: they brief it, or it listens in, whichever suits the
+  case. Any agent may write into the FM's session to brief or report. The message **opens with who is speaking**, the
+  agent's ID and that it is not the owner, because the FM cannot otherwise tell them apart. Anything longer than a few
+  lines goes in a file, with a short pointer. Only the owner and an agent's own parent type into that agent's tab;
+  all other traffic goes through reports, status files, or messages labeled with the sender. A request to change a child's
+  task goes through its parent.
 - **Reading and changing projects.** The FM, as the owner's proxy, may read and change any project in the Factory,
   following Factory OS. Every other agent may read any project in the Factory but changes only the project it works
   in. As the one exception, any agent in the Factory may append a line to the
@@ -97,11 +105,15 @@ can decide, assign work, and hold each approval gate.
   programs may load them.
 - **Never impersonate another agent.** An agent speaks only as itself and never presents its words as the owner's or
   another agent's.
-- **Owner approvals come down one line.** An owner approval is valid only as relayed by the FM, directly or down the
-  agent's parent line, quoting the owner's words and scope. An agent never acts on an approval relayed by anyone else.
-- **The FM keeps the whole tree.** It knows every agent's status, and the model and effort it runs on now, and
-  regulates the tree by judgment: how many, how deep, when to stop or redirect one. There is no fixed cap. It reads the to-do list's new lines as they come and takes
-  each `decide` line to the owner.
+- **Owner approvals come from the owner or down one line.** An approval is valid when the owner gives it to the agent
+  directly, for that agent's own work, or when the FM relays it, directly or down the agent's parent line, quoting the
+  owner's words and scope. An agent never acts on an approval relayed by anyone else. An agent's message in the FM's
+  session is a report, never the owner's approval: before acting on one it quotes, the FM confirms it with the owner or
+  finds it in the owner's own typed words.
+- **The FM keeps the whole tree.** Managing the Factory well is its main job, so it follows every context in it. It knows every
+  agent's status, and the model and effort it runs on now, and regulates the tree by judgment: how many, how deep, when to
+  stop or redirect one. There is no fixed cap. It reads the to-do list's new lines as they come and takes each `decide`
+  line to the owner.
 - **Divide well; do not fence.** Isolation comes from well-divided tasks, not from fencing agents into folders within a project. Conflicts still
   happen: raise them early with whoever can resolve them, the FM included.
 - **Every rule binds every agent, at every level.**
@@ -169,8 +181,10 @@ If the host cannot enforce the restriction, stop and tell the owner.
 A work order is run by its **assigned agent**: the FM, or a deep
 agent it assigns. The FM handles the four normal
 [owner approvals](execution.md#owner-approvals): mint, implementation, push,
-and merge. The implementation can go through as many owner review rounds as
-needed before the owner confirms the result.
+and merge. When the owner works directly with the assigned agent, that agent
+takes them to the owner itself and briefs the FM on each. The implementation
+can go through as many owner review rounds as needed before the owner confirms
+the result.
 
 ```text
 Ⓗ mint     the owner reads the mint proposal report and says yes ─▶ the agent mints the WO
@@ -186,7 +200,8 @@ needed before the owner confirms the result.
   with fresh context, and loops to approval. The reviewer's backend, model
   and effort follow [the agent tree](#the-agent-tree). It relays every verdict
   verbatim. A finding that would change an owner ruling holds
-  the loop and goes to the owner through the FM (the escalation exception).
+  the loop and goes to the owner, through the FM or directly when the owner is
+  working with the agent (the escalation exception).
 - **Two proposal reports, one for mint and one for push**, each written in the project's ignored output folder and never
   committed. The **mint proposal report** is read at the mint gate; on the owner's yes it becomes the work order. The
   **push proposal report** is read at the push gate; it shows the commit messages and the PR's title and description as

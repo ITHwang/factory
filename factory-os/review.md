@@ -1,6 +1,6 @@
 # Adversarial blind review
 
-> Last updated: 2026-12-19
+> Last updated: 2026-12-24
 
 ## TL;DR
 
@@ -42,7 +42,8 @@ the best result; it may let children explore broadly and collate them, and may s
 independent critics. Communication is free, except into the blind: nothing is sent to the reviewer
 except its brief for each round and the evidence that brief names; a round brief names the commit
 and scope only, never the implementer's account of the fold. The reviewer may itself open anything
-the blind leaves open, and findings travel only through the review record. A matter for the owner reaches the owner through the FM. The reviewer is the one child
+the blind leaves open, and findings travel only through the review record. A matter for the owner
+reaches the owner through the FM, or through the assigned agent when the owner is working with it. The reviewer is the one child
 that inherits nothing: it starts with a fresh context, whoever its parent is
 ([`factory-manager.md`](factory-manager.md)). A reviewer lists on its `Read:` line any message it
 received.

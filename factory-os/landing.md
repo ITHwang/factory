@@ -1,6 +1,6 @@
 # Landing a change
 
-> Last updated: 2026-12-19
+> Last updated: 2026-12-24
 
 ## TL;DR
 
@@ -22,7 +22,8 @@ verdict and the hygiene passes during review.
 Run the pre-flight checks before the first commit. Resume landing preparation
 once the [review verdict](review.md#the-report) is **approve** and the hygiene
 sweep is clean. The lander handles routine reconciliation and sends any decision
-reserved for the owner through the Factory Manager.
+reserved for the owner through the Factory Manager, or directly when the owner
+is working with the agent.
 
 0. **Pre-flight** — before the WO's first commit (made just before the first review round), two checks:
    - **Attribution:** check that the tools in use won't add private session

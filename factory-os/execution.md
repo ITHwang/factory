@@ -1,6 +1,6 @@
 # Execution — running BRs, FRs, and Work Orders
 
-> Last updated: 2026-12-19
+> Last updated: 2026-12-24
 
 ## TL;DR
 
@@ -356,7 +356,9 @@ node. Five rules keep it sane:
 ## Owner approvals
 
 Normal work has four owner approvals. The Factory Manager handles these with the
-owner and briefs them whenever a decision needs their judgment.
+owner and briefs them whenever a decision needs their judgment. When the owner
+works directly with the assigned agent, that agent does this itself and briefs
+the Factory Manager ([the agent tree](factory-manager.md#the-agent-tree)).
 
 | Approval | What the owner decides |
 |---|---|
@@ -376,7 +378,8 @@ owner and briefs them whenever a decision needs their judgment.
 
 The blind reviewer gives the verdict. When the reviewer approves, landing
 preparation can start. If an issue at any phase needs the owner's decision or
-approval, the Factory Manager sends a brief with the facts and asks directly.
+approval, the Factory Manager, or the agent the owner is working with, sends a
+brief with the facts and asks directly.
 Pause the affected work until the owner decides.
 
 When a work order spans a submodule and superproject, use one implementation
