@@ -66,8 +66,9 @@ can decide, assign work, and hold each approval gate.
 
   An agent, a blind reviewer included, starts on a model in the last column or is switched to one only after the owner says
   yes to that agent. The FM on the Claude backend runs on Opus. Rules name the family, not a version, and so do Claude Code
-  commands: `--model sonnet`, `opus` or `fable`. A Codex command needs the full name of the family's newest version that the
-  installed CLI lists: `codex debug models | jq -r '.models[] | select(.visibility=="list") | .slug'`.
+  commands: `--model sonnet`, `opus` or `fable`. A Codex command needs a full name: the family's newest version in the list
+  of the same `codex` that starts the agent, `codex debug models | jq -r '.models[] | select(.visibility=="list") | .slug'`.
+  An older `codex` refuses newer models, and updating it is the owner's.
 - **Backend and effort.** Subagents use the FM's backend by default. Choose a different backend when the case calls for it.
   Whoever starts an agent chooses its effort for the task. The exceptions: the FM on the Claude backend runs at medium
   effort until the owner changes it; a blind reviewer runs at `xhigh` on Claude Code and at `high` on Codex, on the deep
