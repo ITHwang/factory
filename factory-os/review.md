@@ -1,6 +1,6 @@
 # Adversarial blind review
 
-> Last updated: 2026-12-19
+> Last updated: 2026-12-24
 
 ## TL;DR
 
@@ -42,7 +42,8 @@ the best result; it may let children explore broadly and collate them, and may s
 independent critics. Communication is free, except into the blind: nothing is sent to the reviewer
 except its brief for each round and the evidence that brief names; a round brief names the commit
 and scope only, never the implementer's account of the fold. The reviewer may itself open anything
-the blind leaves open, and findings travel only through the review record. A matter for the owner reaches the owner through the FM. The reviewer is the one child
+the blind leaves open, and findings travel only through the review record. A matter for the owner
+reaches the owner through the FM, or through the assigned agent when the owner is working with it. The reviewer is the one child
 that inherits nothing: it starts with a fresh context, whoever its parent is
 ([`factory-manager.md`](factory-manager.md)). A reviewer lists on its `Read:` line any message it
 received.
@@ -117,8 +118,9 @@ review scope and points directly to the evidence the reviewer may open.
   reference layer to trust. Composing that context is part of running the review
   well.
 - **Set the review scope before starting the reviewer.** The implementer
-  records the blind on the `Blinded:` line. The Factory Manager asks the owner
-  about any scope decision that needs the owner's judgment.
+  records the blind on the `Blinded:` line. The Factory Manager, or the
+  assigned agent when the owner is working with it, asks the owner about any
+  scope decision that needs the owner's judgment.
 
 ### The round header: `Blinded:` and `Read:`
 
@@ -240,8 +242,9 @@ Lives in the owning bundle at `reviews/<YYMMDD-HHMM>-review-<change-slug>.md`:
   foldable**: repairing it in place leaves the record claiming the owner decided
   on facts the owner never saw, and an accepted risk re-grounded without the owner
   is indistinguishable from an edit nobody approved.
-- **The protocol**: the implementer **holds the loop** → the Factory Manager briefs
-  the owner with the corrected facts and asks for a decision → the loop
+- **The protocol**: the implementer **holds the loop** → the Factory Manager, or
+  the assigned agent when the owner is working with it, briefs the owner with
+  the corrected facts and asks for a decision → the loop
   resumes after the owner's word → the fold row records the escalation with
   the ruling quoted.
 - **The trigger is ownership of the decision, not severity**: a decision-class
@@ -256,6 +259,8 @@ Lives in the owning bundle at `reviews/<YYMMDD-HHMM>-review-<change-slug>.md`:
 implementer's context):
 
 ```text
+From <sender ID>, your parent, not the owner.
+
 Perform an adversarial blind review (ABR) of the implementation. Assume defects
 exist.
 

@@ -1,6 +1,6 @@
 # Execution — running BRs, FRs, and Work Orders
 
-> Last updated: 2026-12-19
+> Last updated: 2026-12-24
 
 ## TL;DR
 
@@ -99,8 +99,9 @@ The BR's working state. Repeat per work item:
   progress. Work orders follow that process. [Orbit
   engineering](orbit-engineering.md) is one way to organize those checks.
   The **[review loop](review.md#adversarial-blind-review)** runs before landing. The
-  Factory Manager handles the [normal approvals](#owner-approvals) and brings the
-  owner any specific decision that needs them.
+  Factory Manager, or the assigned agent when the owner is working with it,
+  handles the [normal approvals](#owner-approvals) and brings the owner any
+  specific decision that needs them.
 - **The owner confirms implementation before the first commit.** From mint
   through implementation, keep the WO's changes uncommitted. Once the owner
   confirms the result, [consolidate the final reports](reporting.md#final-reports),
@@ -356,7 +357,9 @@ node. Five rules keep it sane:
 ## Owner approvals
 
 Normal work has four owner approvals. The Factory Manager handles these with the
-owner and briefs them whenever a decision needs their judgment.
+owner and briefs them whenever a decision needs their judgment. When the owner
+works directly with the assigned agent, that agent does this itself and briefs
+the Factory Manager ([the agent tree](factory-manager.md#the-agent-tree)).
 
 | Approval | What the owner decides |
 |---|---|
@@ -376,7 +379,8 @@ owner and briefs them whenever a decision needs their judgment.
 
 The blind reviewer gives the verdict. When the reviewer approves, landing
 preparation can start. If an issue at any phase needs the owner's decision or
-approval, the Factory Manager sends a brief with the facts and asks directly.
+approval, the Factory Manager, or the agent the owner is working with, sends a
+brief with the facts and asks directly.
 Pause the affected work until the owner decides.
 
 When a work order spans a submodule and superproject, use one implementation

@@ -1,6 +1,6 @@
 # Reporting to the owner
 
-> Last updated: 2026-12-18
+> Last updated: 2026-12-24
 
 ## TL;DR
 
@@ -18,10 +18,11 @@ defines where final reports are stored and indexed.
 
 ## Reports
 
-- **Between the owner and Factory Manager**, a **brief** is a chat message, such as a
-  question, answer, or update. A **report** is the artifact the Factory Manager
+- **Between the owner and the agent they are talking with**, the Factory Manager or
+  another agent the owner works with directly, a **brief** is a chat message, such as a
+  question, answer, or update. A **report** is the artifact that agent
   presents for the owner to understand the work and decide. These meanings
-  apply to that conversation. Agents choose their own terms for internal
+  apply to that conversation, and so does the rest of this guide. Agents choose their own terms for internal
   communication.
 
 ### Delivery
@@ -40,10 +41,10 @@ defines where final reports are stored and indexed.
   owner can follow and provide the context needed to judge each claim.
 - **Show the whole result in each review round.** Mark what changed and use
   whatever medium helps the owner judge it, such as a comparison, measurement,
-  image, or clip. The Factory Manager reads the report and checks the rendered
+  image, or clip. The agent presenting the report reads it and checks the rendered
   result as the owner will see it, including on a phone when the owner uses one.
 - **Sort by who must act.** If work cannot continue without the owner's decision,
-  the Factory Manager sends a brief and waits on the affected work. Other decisions
+  the agent talking with the owner sends a brief and waits on the affected work. Other decisions
   for the owner go at the top of the report. Resolve what is within the agent's
   authority and explain the resolution where it helps the owner.
 
