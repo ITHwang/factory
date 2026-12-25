@@ -77,7 +77,7 @@ can decide, assign work, and hold each approval gate.
   An older `codex` refuses newer models, and updating it is the owner's.
 - **Backend and effort.** Subagents use the FM's backend by default. Choose a different backend when the case calls for it.
   Whoever starts an agent chooses its effort for the task. The exceptions: the FM on the Claude backend runs at medium
-  effort until the owner changes it; a blind reviewer runs at `xhigh` on Claude Code and at `high` on Codex, on the deep
+  effort until the owner changes it; a blind reviewer runs at medium effort on Claude Code and on Codex, on the deep
   agent's model; and a project's own rules may fix others.
 - **Parent and child.** An agent that spawns another is its **parent**; the spawned one is its **child**. The FM and
   deep agents may be parents.
