@@ -71,7 +71,7 @@ can decide, assign work, and hold each approval gate.
   | Codex | Terra | Sol | Astra |
 
   An agent, a blind reviewer included, starts on a model in the last column or is switched to one only after the owner says
-  yes to that agent. The FM on the Claude backend runs on Opus. Rules name the family, not a version, and so do Claude Code
+  yes to that agent. The FM on the Claude backend runs on Sonnet. Rules name the family, not a version, and so do Claude Code
   commands: `--model sonnet`, `opus` or `fable`. A Codex command needs a full name: the family's newest version in the list
   of the same `codex` that starts the agent, `codex debug models | jq -r '.models[] | select(.visibility=="list") | .slug'`.
   An older `codex` refuses newer models, and updating it is the owner's.
