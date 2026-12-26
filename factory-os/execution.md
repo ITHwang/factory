@@ -1,6 +1,6 @@
 # Execution — running BRs, FRs, and Work Orders
 
-> Last updated: 2026-12-24
+> Last updated: 2026-12-26
 
 ## TL;DR
 
@@ -282,7 +282,7 @@ live in the work tree:
 | Repository without work orders | `yymmdd-<slug>`, the date the branch is created |
 | Several projects in one repo | `<project>-` in front of either form |
 
-`slug` is one to four English words, ASCII only, hyphen-separated, at most 20
+`slug` is a few English words, ASCII only, hyphen-separated, at most 30
 characters. The worktree is `.worktree/<name>/`, the branch is `<name>` with no
 prefix, and the merge step saves the worktree's output to `output/worktrees/<name>/`.
 If the name is already taken, choose another slug. Examples: `br007-wo004-reset-token`
@@ -344,7 +344,7 @@ node. Five rules keep it sane:
     git-ignored state is read-only by default: the agent reads it by absolute path,
     or copies in only the inputs a tool needs. Writes stay in the worktree by default.
     Some cases may need to write to a shared area in the main checkout. The Factory's
-    [to-do list](documentation.md#the-to-do-list) is one such area.
+    [ledger](documentation.md#the-ledger) is one such area.
   - **Before removing the worktree, saving its outputs is required:** its output
     directory is the single ignored `output/` at the worktree root. Move it, if
     present, to the main checkout's `output/worktrees/<branch>/`;

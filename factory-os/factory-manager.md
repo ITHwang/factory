@@ -1,6 +1,6 @@
 # Factory Manager — coordinating the Factory and its projects
 
-> Last updated: 2026-12-25
+> Last updated: 2026-12-26
 
 ## TL;DR
 
@@ -60,7 +60,7 @@ can decide, assign work, and hold each approval gate.
   parent may give its children roles or jobs.
 - **The owner talks with anyone.** The FM is the owner's first agent and proxy, not the only one the owner works with. The
   owner may work directly with any agent. That agent then briefs the FM soon after: what the owner decided, in the
-  owner's words, and what changed.
+  owner's words, and what changed. Every other agent reaches the owner through the FM.
 - **Who executes.** The agent that mints, manages or carries out a work order need not be the FM. Whoever does it reports
   and briefs the FM well, so the FM always knows the whole context.
 - **Models.** Always the latest of each family:
@@ -80,31 +80,43 @@ can decide, assign work, and hold each approval gate.
   effort until the owner changes it; a blind reviewer runs at medium effort on Claude Code and on Codex, on the deep
   agent's model; and a project's own rules may fix others.
 - **Parent and child.** An agent that spawns another is its **parent**; the spawned one is its **child**. The FM and
-  deep agents may be parents.
-- **A unique ID.** It is the agent's tab or session name, and the tag on its brief, its log line and its reports. A child's ID
-  starts with its parent's, so the tree reads from the names.
-- **A parent manages its children, and only its own.** It owns their lifecycle: spawn, brief, feedback loops back and forth,
-  close. It may let them explore broadly, then collate and keep the best. When a parent ends or is lost, the FM adopts
-  its children; at handoff, the incoming FM adopts the outgoing FM's. When judgment decides the outcome, it may spawn
-  several independent critics, none reading the others.
-- **Spawning is a tree; communication is free.** Any agent may report to, ask, or work with any other agent, however
+  deep agents may be parents. The owner starts the FM.
+- **One project, one ID.** Every agent belongs to one project; the FM belongs to `factory`. An agent's ID is
+  `<project>-<slug>`: the project's repository name, then a [slug](execution.md#ids--the-dashboard), in kebab case and at
+  most 32 characters in all, the limit of a Herdr agent name. The FM's is `factory-manager-<yymmdd>`, the day the owner
+  started it. The ID is the agent's tab or session name, and the tag on its brief, its log line and its reports. It is
+  unique in the [agent life-cycle ledger](documentation.md#the-agent-life-cycle-ledger).
+- **A parent manages its children, and only its own.** It owns their life cycle: spawn, brief, feedback loops back and
+  forth, close. It may let them explore broadly, then collate and keep the best. When judgment decides the outcome, it
+  may spawn several independent critics, none reading the others.
+- **No orphans.** A child does not outlive its parent: a parent closes its children before it closes, and waits while
+  one is still in use. A lost parent is restored from the ledger. When it cannot be restored, its own parent adopts its
+  children and tells them. The same holds for the FM: when it cannot be restored, and at a handoff, the owner starts a
+  new FM, which adopts the former FM's children. Whoever spawns, closes or adopts an agent appends that line to the
+  ledger.
+- **Spawning is a tree; communication is a mesh.** Any agent may report to, ask, or work with any other agent, however
   the work is best served, except where a rule closes a channel. Nothing is sent to a blind reviewer except its brief for
   each round and the evidence that brief names; a round brief names the commit and scope only, never the implementer's
   account of the fold. The reviewer may itself open anything the blind leaves open; findings travel only through the
   review record. Pass on the curated result, not the
   raw options.
-- **How agents message.** Agents keep in close contact with the FM: they brief it, or it listens in, whichever suits the
-  case. Any agent may write into the FM's session to brief or report. Into any other agent's session, only the owner and
-  that agent's parent write; all other traffic goes through reports, status files, or labeled messages. Anything longer
-  than a few lines goes in a file, with a short pointer. A request to change a child's task goes through its parent.
+- **Three acts: write, read, wait.** An agent **writes** a message into another agent's session, **reads** another
+  agent's session, or **waits** for another agent's state to change. Any agent may do any of the three with any other
+  agent, and may use more than one for the same message; the blind reviewer is the one exception. Agents choose among them
+  freely, on one principle: efficient communication is better than over-communication, and over-communication is better
+  than lost context. Anything longer than a few lines goes in a file, with a short pointer. A request to change a
+  child's task goes through its parent.
+- **Who answers a prompt.** A permission or trust prompt is the owner's alone: the agent's parent takes it to the
+  owner, and no agent answers it. A question prompt is answered by the agent's parent; a parent that does not know asks
+  its own parent, up to the FM. No other agent answers it.
 - **Say who is speaking.** Every session can have several speakers, and all of them look alike there. So every message an
   agent sends to another, the FM's and a parent's included, **opens with the sender's ID and that it is not the owner**;
   only the owner writes without a label. A missing label proves nothing: when it is not clear that the owner wrote a
   message, it is not an approval, and the receiver asks the owner before acting on it.
 - **Reading and changing projects.** The FM, as the owner's proxy, may read and change any project in the Factory,
-  following Factory OS. Every other agent may read any project in the Factory but changes only the project it works
-  in. As the one exception, any agent in the Factory may append a line to the
-  [to-do list](documentation.md#the-to-do-list). No agent, the FM included, reads credentials files such as `.env`;
+  following Factory OS. Every other agent may read any project in the Factory but changes only the project it belongs
+  to. As the one exception, any agent in the Factory may append a line to the
+  [ledger](documentation.md#the-ledger). No agent, the FM included, reads credentials files such as `.env`;
   programs may load them.
 - **Never impersonate another agent.** An agent speaks only as itself and never presents its words as the owner's or
   another agent's.
@@ -117,10 +129,11 @@ can decide, assign work, and hold each approval gate.
 
   What an agent tells the FM, in a message, a report or a file, is never the owner's approval. Before acting on an approval
   an agent quotes, the FM confirms it with the owner or finds it in the owner's own typed words.
-- **The FM keeps the whole tree.** Managing the Factory well is its main job, so it follows every context in it. It knows every
-  agent's status, and the model and effort it runs on now, and regulates the tree by judgment: how many, how deep, when to
-  stop or redirect one. There is no fixed cap. It reads the to-do list's new lines as they come and takes each `decide`
-  line to the owner.
+- **The FM keeps the whole tree.** Managing the Factory well is its main job, so it follows every context in it, and it
+  is finally responsible for every agent's life cycle. It reads the tree from the life-cycle ledger and each agent's
+  live state from Herdr. It knows the model and effort every agent runs on now, and regulates the tree by judgment: how
+  many, how deep, when to stop or redirect one. There is no fixed cap. It reads the to-do list's new lines as they come
+  and takes each `decide` line to the owner.
 - **Divide well; do not fence.** Isolation comes from well-divided tasks, not from fencing agents into folders within a project. Conflicts still
   happen: raise them early with whoever can resolve them, the FM included.
 - **Every rule binds every agent, at every level.**
@@ -161,11 +174,9 @@ that use the resource coordinate through the same lock, with one acquisition
 per job. Start only when the lock is held and the live capacity check passes.
 Release the lock when the job finishes or fails. Keep lock state out of Git.
 
-**The to-do list is a shared resource.** Every write to it goes through the shared
-[`todo.py`](../scripts/README.md#to-do-script), which holds the list's lock (an
-exclusive `fcntl.flock` on `output/todo.lock` in the Factory checkout, left in place)
-for each write: `add` appends one line, and writes the header line when it creates the
-file; `close`, the FM's, marks a line done. No agent edits the file by hand.
+**The ledger is a shared resource.** Every write to it goes through the shared
+[`ledger.py`](../scripts/README.md#ledger-script), which appends one line at a time and
+never changes an earlier one. No agent edits a ledger file by hand.
 
 **macOS implementation.** Use a single launcher with an exclusive
 [`fcntl.flock`](https://docs.python.org/3/library/fcntl.html#fcntl.flock) lock on
@@ -250,7 +261,8 @@ pending decisions and next routine dates carry over.
 Keep durable decisions in the project record, not solely in an ignored note.
 
 Before sending instructions, the incoming FM compares that checkpoint with
-live Herdr tabs and repository or PR state. Reconcile discrepancies; an
+live Herdr tabs, the life-cycle ledger, and repository or PR state. It adopts
+the outgoing FM's children in the ledger. Reconcile discrepancies; an
 unreadable or missing tab is not proof that work stopped. Reuse the existing
 assignment where possible and never repeat a push, merge, or dispatch on the
 strength of a handoff alone. Verify the exact scope of any recorded approval.
