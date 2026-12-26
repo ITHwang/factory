@@ -1,6 +1,6 @@
 # Claude Code settings
 
-> Last updated: 2026-12-19
+> Last updated: 2026-12-26
 
 ## TL;DR
 
@@ -33,8 +33,8 @@ restriction until the equivalent shared behavior is verified.
 Authorize each current shared tool separately: `hygiene.py` is callable by any
 agent at any time; `merge_wo.py` is callable by any agent but must only be used
 for an actual merge after the owner approves that specific PR's merge;
-`todo.py` is callable by any agent at any time, and only the FM uses its
-`close` command. A Claude permission match does not itself verify
+`ledger.py` is callable by any agent at any time; only the FM appends a
+`closed` line to the to-do list. A Claude permission match does not itself verify
 owner approval, and push approval alone never authorizes merge.
 
 Use the trusted absolute script paths resolved from `FACTORY_ROOT` in local
@@ -48,7 +48,7 @@ following, replacing `<FACTORY_ROOT>` locally with the actual absolute path:
     "allow": [
       "Bash(uv run <FACTORY_ROOT>/scripts/hygiene.py *)",
       "Bash(uv run <FACTORY_ROOT>/scripts/merge_wo.py *)",
-      "Bash(uv run <FACTORY_ROOT>/scripts/todo.py *)",
+      "Bash(uv run <FACTORY_ROOT>/scripts/ledger.py *)",
       "Bash(printenv FACTORY_ROOT)"
     ],
     "deny": [
