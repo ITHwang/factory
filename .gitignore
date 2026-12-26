@@ -4,9 +4,10 @@
 .DS_Store
 
 # ============================================================
-# Factory: local reports, artifacts, the to-do list and WO worktrees
+# Factory: local reports and artifacts, the ledger, and WO worktrees
 # ============================================================
 /output/
+/ledger/
 /.worktree/
 
 # ============================================================

@@ -1,6 +1,6 @@
 # Shared scripts
 
-> Last updated: 2026-12-19
+> Last updated: 2026-12-26
 
 The Factory keeps one copy of each shared tool here. `FACTORY_ROOT` names the
 absolute path of the trusted Factory checkout; the FM sets it during
@@ -97,24 +97,40 @@ In order, stopping at the first problem:
 | `2` | An invalid invocation or a command that failed; a failed merge says what is left and how to bring the folder back. |
 
 
-## To-do script
+## Ledger script
 
-[`todo.py`](todo.py) writes the Factory's
-[to-do list](../factory-os/documentation.md#the-to-do-list), `output/todo.tsv` in the
-Factory checkout, under the list's lock, so writers never drop each other's lines. It
-uses only the Python 3 standard library. From anywhere:
+[`ledger.py`](ledger.py) appends one line to a ledger in the Factory's
+[ledger folder](../factory-os/documentation.md#the-ledger), `ledger/` in the Factory
+checkout. It uses Git and the Python 3 standard library. From anywhere:
 
 ```sh
-uv run <FACTORY_ROOT>/scripts/todo.py add --project <repository or factory> \
-  --kind <delete|decide|later|routine> --item "<what>" --why "<why>" --by <agent ID>
-uv run <FACTORY_ROOT>/scripts/todo.py close <line>
-uv run <FACTORY_ROOT>/scripts/todo.py reopen <line>
+uv run <FACTORY_ROOT>/scripts/ledger.py append <ledger> '<one JSON object>'
 ```
 
-Any agent may run `add`. Only the FM runs `close`, which marks the item on that line
-`done` with today's date, and `reopen`, which undoes a close. Lines are numbered as
-`cat -n` shows them, the header line 1. A field may not be empty or hold a tab or a
-line break. To change a line, the FM closes it and adds the new one.
+For example, an agent opens a to-do item, and the FM later closes it:
+
+```sh
+uv run <FACTORY_ROOT>/scripts/ledger.py append owner-todo \
+  '{"event":"opened","project":"factory","kind":"decide","item":"<what>","memo":"<why>","by":"<agent ID>"}'
+uv run <FACTORY_ROOT>/scripts/ledger.py append owner-todo \
+  '{"event":"closed","filename":"2026-12.jsonl","line":57,"memo":"<how it ended>","by":"<agent ID>"}'
+```
+
+`<ledger>` is the ledger's folder name, `owner-todo` or `agent-lifecycle`. The shell
+ends the single-quoted object at an apostrophe, so write one as `\u0027` inside it.
+The script:
+
+- stamps the time as `ts`, so the object must not hold one;
+- appends the line to the current month's file, `ledger/<ledger>/<yyyy-mm>.jsonl`, and
+  starts that file when the month is new;
+- prints the file and the line number, such as `ledger/owner-todo/2026-12.jsonl line 57`;
+- refuses anything that is not one JSON object, and a ledger name that is not lowercase
+  letters, digits and hyphens;
+- writes into the main checkout's `ledger/`, also when it runs from a worktree.
+
+It only appends: it never changes or removes a line, and it checks no field. The
+[documentation guide](../factory-os/documentation.md#the-ledger) says which events and
+fields each ledger holds, and who may append which.
 
 ## Maintaining Python tools
 
@@ -134,8 +150,8 @@ The root `.python-version` pins the tests to Python 3.15, the tools' floor.
 The hygiene tests build independent fixture repositories in
 `output/hygiene-tests/`. The fixtures contain synthetic data and remain
 available for inspection and owner cleanup. The merge sync tests use synthetic
-local Git repositories in `output/merge-sync-tests/`. The to-do tests write synthetic
-lists in `output/todo-tests/`.
+local Git repositories in `output/merge-sync-tests/`. The ledger tests write synthetic
+ledgers in `output/ledger-tests/`.
 
 ## Shell scripts
 

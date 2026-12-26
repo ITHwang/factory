@@ -1,6 +1,6 @@
 # Documentation — the Factory OS data model
 
-> Last updated: 2026-12-19
+> Last updated: 2026-12-26
 
 ## TL;DR
 
@@ -26,7 +26,7 @@ changed sentence **cites its provenance path**.
 | 1. Model | [The two axes](#the-two-axes) · [The species](#the-species) |
 | 2. Species detail | [BR](#br--business-requirement) · [FR](#fr--feature-requirement) · [CL](#cl--the-changelog) · [S](#s--scenario-tests) · [WO](#wo--work-order) · [Permanent](#permanent-docs--projections) |
 | 3. Wiring | [Citations & the two dependency graphs](#citations--the-two-dependency-graphs) · [Coverage contracts](#coverage-contracts--why-totality-is-load-bearing) |
-| 4. Law | [Invariants](#invariants) · [Folder semantics](#folder-semantics) · [The to-do list](#the-to-do-list) · [Entrypoints — the reading spine](#entrypoints--readmes--the-reading-spine) |
+| 4. Law | [Invariants](#invariants) · [Folder semantics](#folder-semantics) · [The ledger](#the-ledger) · [Entrypoints — the reading spine](#entrypoints--readmes--the-reading-spine) |
 | 5. Grounding | [Worked example: one feature, end to end](#worked-example-one-feature-end-to-end) |
 
 ## The two axes
@@ -431,7 +431,8 @@ docs root, and a finished BR's bundle moves to `docs/done/`:
 | `docs/export/` | Human-facing derived views | Derived from permanent only; regenerate, never patch facts in an export |
 | `docs/raw/` | Verbatim external inputs | Never edited; designer UI-spec snapshots land in `raw/design/`, external API specs in `raw/api-specs/` |
 | `docs/deprecated/` | Retired process **law** (not records — records live on as WOs) | Banner-marked, kept for citation resolution only |
-| `output/` *(repo root)* | The repo's one Git-ignored output folder: artifacts the work produces; the Factory checkout's also holds the [to-do list](#the-to-do-list). A repo with several projects keeps a folder per project inside it (`output/<project>/`) | Not part of the record; nothing in `docs/` links into it. Anything worth keeping lives here; any other ignored file in a worktree goes with the worktree at the merge |
+| `output/` *(repo root)* | The repo's one Git-ignored output folder: artifacts the work produces. A repo with several projects keeps a folder per project inside it (`output/<project>/`) | Not part of the record; nothing in `docs/` links into it. Anything worth keeping lives here; any other ignored file in a worktree goes with the worktree at the merge |
+| `ledger/` *(Factory checkout root)* | The Factory's Git-ignored [ledger](#the-ledger), for every project: the to-do list and the agent life cycle | Not part of the record; written only through the shared script |
 
 - **Entrypoints**: every folder that needs explaining has a `README.md`, governed by
   the reading-spine law (next section; the former "root README carries the full
@@ -449,24 +450,48 @@ docs root, and a finished BR's bundle moves to `docs/done/`:
   *inside* the tree (e.g. `docs/permanent/frontend/`). Cohesion is at **project** scope,
   so a cold reader has exactly one tree to read.
 
-### The to-do list
+### The ledger
 
-The Factory keeps one to-do list for every project: `$FACTORY_ROOT/output/todo.tsv`,
-in the Factory checkout's Git-ignored output folder. It is never committed. Any
-agent in the Factory may append one line; only the FM changes or closes a line.
-One line per item; fields are separated by tabs, with no tab or line break inside
-a field. The first line names the columns. Write it only with the shared
-[`todo.py`](../scripts/README.md#to-do-script).
+The Factory keeps its running lists in `ledger/`, a Git-ignored folder at the root of
+the Factory checkout, beside `output/`. It is never committed. Each ledger is a folder
+of [JSON Lines](https://jsonlines.org/) files, one per month, such as
+`ledger/owner-todo/2026-12.jsonl`.
 
-| Column | Holds |
+One line is one event. A line is only ever appended, never changed or removed, so
+what is true now follows from the lines. Write a line only with the shared
+[`ledger.py`](../scripts/README.md#ledger-script): it stamps the time, appends the line
+to the current month's file, and prints that file's name and the line's number. That
+pair, `filename` and `line`, names the line for good.
+
+Every line holds these fields:
+
+| Field | Holds |
 |---|---|
-| `date` | the day it was added, `YYYY-MM-DD` |
-| `project` | the project's repository name, or `factory` |
-| `kind` | `delete`, `decide`, `later` or `routine` (below) |
-| `item` | what, in one sentence; for `delete`, the exact path |
-| `why` | the reason, in one sentence |
-| `by` | the ID of the agent that added it |
-| `status` | `open`, or `done YYYY-MM-DD` |
+| `ts` | when it happened; the script stamps it |
+| `event` | what happened |
+| `by` | the ID of the agent that wrote the line |
+| `memo` | a note in free text, when it helps |
+
+The events and fields below are where each ledger starts. A ledger may gain more as
+the need appears; the script checks none of them.
+
+Files are removed oldest first, and never the current month's: the owner removes a
+ledger's oldest file once everything opened or spawned in it is closed
+([owner-only deletion](landing.md#post-merge-cleanup)). A later line that names a
+removed file then points to something already closed.
+
+#### The to-do list
+
+`ledger/owner-todo/` holds what waits on the owner, for every project. Any agent in
+the Factory may append an `opened` line; only the FM appends a `closed` line.
+
+| Event | Fields | Meaning |
+|---|---|---|
+| `opened` | `project`, `kind`, `item` | A new item. `project` is the project's repository name, or `factory`. `item` says what, in one sentence; for `delete`, the exact path. `memo` says why |
+| `closed` | `filename`, `line` | The item on that line is closed. `memo` says how it ended |
+
+An item is open until a `closed` line names it. To change or reopen an item, the FM
+closes it and a new one is opened.
 
 | Kind | Holds |
 |---|---|
@@ -483,6 +508,23 @@ rule lives in a record; its line here holds only when it is next due.
 A project that still tracks the former `docs/fleeting/` promotes each note into a
 record, or appends it to the to-do list, and appends the folder as a `delete`
 line.
+
+#### The agent life-cycle ledger
+
+`ledger/agent-lifecycle/` holds every agent's start, adoption and end, so the
+[spawning tree](factory-manager.md#the-agent-tree) can be read at any time. An agent's
+live state, such as working, idle or blocked, is not recorded: Herdr shows it.
+
+| Event | Fields | Meaning |
+|---|---|---|
+| `spawned` | `agent`, `parent`, `project`, `backend`, `model`, `effort` | A new agent, and what it runs on. The FM's `parent` is `owner` |
+| `adopted` | `agent`, `parent` | The agent has a new parent |
+| `closed` | `agent` | The agent is closed |
+
+A parent appends `spawned` and `closed` for its child; the adopting parent appends
+`adopted`. A new FM appends its own `spawned` line and the `closed` line of the FM it
+replaces. An agent is alive from its `spawned`
+line until its `closed` line, and no other line in the ledger spawns the same ID.
 
 ### Reports — where agents write for humans
 
