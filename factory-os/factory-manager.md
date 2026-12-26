@@ -58,9 +58,10 @@ can decide, assign work, and hold each approval gate.
   roles and rules Factory OS sets (the blind reviewer, the owner's approval gates, the lander), every other job, role and
   way of organizing agents is decided by the FM and deep agents, case by case and project by project. A
   parent may give its children roles or jobs.
-- **The owner talks with anyone.** The FM is the owner's first agent and proxy, not the only one the owner works with. The
-  owner may work directly with any agent. That agent then briefs the FM soon after: what the owner decided, in the
-  owner's words, and what changed. Every other agent reaches the owner through the FM.
+- **The owner talks with anyone.** Only agents are nodes of the mesh, each with its own session. The owner stands above
+  it and talks with an agent through that agent's session: most often the FM's, which holds the whole context, but any
+  agent's. So an agent reports to the owner by telling the FM. An agent the owner is working with also says it in its
+  own session, and briefs the FM soon after: what the owner decided, in the owner's words, and what changed.
 - **Who executes.** The agent that mints, manages or carries out a work order need not be the FM. Whoever does it reports
   and briefs the FM well, so the FM always knows the whole context.
 - **Models.** Always the latest of each family:
@@ -83,9 +84,10 @@ can decide, assign work, and hold each approval gate.
   deep agents may be parents. The owner starts the FM.
 - **One project, one ID.** Every agent belongs to one project; the FM belongs to `factory`. An agent's ID is
   `<project>-<slug>`: the project's repository name, then a [slug](execution.md#ids--the-dashboard), in kebab case and at
-  most 32 characters in all, the limit of a Herdr agent name. The FM's is `factory-manager-<yymmdd>`, the day the owner
-  started it. The ID is the agent's tab or session name, and the tag on its brief, its log line and its reports. It is
-  unique in the [agent life-cycle ledger](documentation.md#the-agent-life-cycle-ledger).
+  most 32 characters in all, the limit of a Herdr agent name. The FM's is `factory-manager-<yymmdd>-<hhmm>`, the day
+  and minute the owner started it. The ID is the agent's tab or session name, and the tag on its brief, its log line
+  and its reports. It is unique in the
+  [agent life-cycle ledger](documentation.md#the-agent-life-cycle-ledger).
 - **A parent manages its children, and only its own.** It owns their life cycle: spawn, brief, feedback loops back and
   forth, close. It may let them explore broadly, then collate and keep the best. When judgment decides the outcome, it
   may spawn several independent critics, none reading the others.
