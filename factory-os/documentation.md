@@ -475,8 +475,10 @@ Every line holds these fields:
 The events and fields below are where each ledger starts. A ledger may gain more as
 the need appears; the script checks none of them.
 
-The owner removes a month's file once nothing in it is still open or alive
-([owner-only deletion](landing.md#post-merge-cleanup)).
+Files are removed oldest first, and never the current month's: the owner removes a
+ledger's oldest file once everything opened or spawned in it is closed
+([owner-only deletion](landing.md#post-merge-cleanup)). A later line that names a
+removed file then points to something already closed.
 
 #### The to-do list
 
@@ -520,7 +522,8 @@ live state, such as working, idle or blocked, is not recorded: Herdr shows it.
 | `closed` | `agent` | The agent is closed |
 
 A parent appends `spawned` and `closed` for its child; the adopting parent appends
-`adopted`; the FM appends its own `spawned` line. An agent is alive from its `spawned`
+`adopted`. A new FM appends its own `spawned` line and the `closed` line of the FM it
+replaces. An agent is alive from its `spawned`
 line until its `closed` line, and no other line in the ledger spawns the same ID.
 
 ### Reports — where agents write for humans

@@ -1,8 +1,10 @@
 """Exercise the shared ledger CLI on ledgers in an ignored fixture folder."""
 
 import json
+import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -59,9 +61,12 @@ class LedgerTest(unittest.TestCase):
         self.assertEqual(folders, ["ledger/agent-lifecycle", "ledger/owner-todo"])
 
     def test_refuses_what_is_not_one_json_object(self):
-        for text in ("", "{", "[1]", '"text"', "7", "null", '{"a": NaN}', '{"a": 1} {"b": 2}', '{"ts": "2026-01-01"}'):
+        for text in ("", "{", "[1]", '"text"', "7", "null", '{"a": NaN}', '{"a": 1e999}', '{"a": "\\ud800"}',
+                     '{"a": 1} {"b": 2}', '{"ts": "2026-01-01"}'):
             with self.subTest(text=text):
-                self.assertNotEqual(self.append(text).returncode, 0)
+                refused = self.append(text)
+                self.assertNotEqual(refused.returncode, 0)
+                self.assertTrue(refused.stderr.startswith("ledger.py: "), refused.stderr)
         self.assertEqual(self.files(), [])
 
     def test_refuses_a_ledger_outside_the_ledger_folder(self):
@@ -86,6 +91,28 @@ class LedgerTest(unittest.TestCase):
         done = self.append({"event": "closed", "line": 1})
         self.assertTrue(done.stdout.endswith(" line 2\n"))
         self.assertEqual([json.loads(line)["event"] for line in self.lines()], ["edited by hand", "closed"])
+
+    def test_a_copy_in_a_worktree_writes_into_the_main_checkout(self):
+        main, worktree = self.root / "main", self.root / "worktree"
+        (main / "scripts").mkdir(parents=True)
+        shutil.copy(SCRIPT, main / "scripts" / "ledger.py")
+        alone = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+
+        def git(*args):
+            subprocess.run(["git", "-C", str(main), *args], check=True, capture_output=True, env=alone)
+
+        git("init", "--quiet")
+        git("add", "scripts/ledger.py")
+        git("-c", "user.name=test", "-c", "user.email=test@example.invalid", "commit", "--quiet", "-m", "fixture")
+        git("worktree", "add", "--quiet", str(worktree))
+        elsewhere = dict(os.environ, GIT_DIR=str(self.root / "another.git"))
+        done = subprocess.run(
+            [sys.executable, "-I", str(worktree / "scripts" / "ledger.py"), "append", "owner-todo", '{"event":"opened"}'],
+            capture_output=True, text=True, env=elsewhere,
+        )
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(len(list((main / "ledger" / "owner-todo").glob("*.jsonl"))), 1)
+        self.assertFalse((worktree / "ledger").exists())
 
     def test_parallel_appends_keep_every_line_and_number_each_once(self):
         printed = []

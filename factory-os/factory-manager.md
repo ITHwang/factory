@@ -102,7 +102,8 @@ can decide, assign work, and hold each approval gate.
   raw options.
 - **Three acts: write, read, wait.** An agent **writes** a message into another agent's session, **reads** another
   agent's session, or **waits** for another agent's state to change. Any agent may do any of the three with any other
-  agent, and may use more than one for the same message; the blind reviewer is the one exception. Agents choose among them
+  agent, and may use more than one for the same message. The one exception is the blind: only its round brief is written
+  into a reviewer's session, and a reviewer does not read the implementer's session. Agents choose among the three
   freely, on one principle: efficient communication is better than over-communication, and over-communication is better
   than lost context. Anything longer than a few lines goes in a file, with a short pointer. A request to change a
   child's task goes through its parent.

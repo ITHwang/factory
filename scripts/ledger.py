@@ -9,6 +9,7 @@ import argparse
 import datetime
 import fcntl
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -23,8 +24,9 @@ LINE_BREAKS = {"\u0085": "\\u0085", "\u2028": "\\u2028", "\u2029": "\\u2029"}
 def factory_root():
     """The Factory's main checkout, even when this file runs from one of its worktrees."""
     here = Path(__file__).resolve().parent
+    own = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
     git = subprocess.run(
-        ["git", "-C", str(here), "worktree", "list", "--porcelain"], capture_output=True, text=True,
+        ["git", "-C", str(here), "worktree", "list", "--porcelain"], capture_output=True, text=True, env=own,
     )
     first = git.stdout.partition("\n")[0]
     if git.returncode == 0 and first.startswith("worktree "):
@@ -58,7 +60,11 @@ def append(root, ledger, text):
         stop("a ledger's name is lowercase letters, digits and hyphens, starting with a letter")
     now = datetime.datetime.now().astimezone()
     record = {"ts": now.isoformat(timespec="seconds"), **parse(text)}
-    line = json.dumps(record, ensure_ascii=False, separators=(",", ":"))
+    try:
+        line = json.dumps(record, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+        line.encode("utf-8")
+    except ValueError as error:  # a number too large for JSON, or text that is not Unicode
+        stop(f"cannot be stored as JSON: {error}")
     for character, escaped in LINE_BREAKS.items():
         line = line.replace(character, escaped)
     file = root / "ledger" / ledger / f"{now:%Y-%m}.jsonl"

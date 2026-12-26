@@ -116,7 +116,9 @@ uv run <FACTORY_ROOT>/scripts/ledger.py append owner-todo \
   '{"event":"closed","filename":"2026-12.jsonl","line":57,"memo":"<how it ended>","by":"<agent ID>"}'
 ```
 
-`<ledger>` is the ledger's folder name, `owner-todo` or `agent-lifecycle`. The script:
+`<ledger>` is the ledger's folder name, `owner-todo` or `agent-lifecycle`. The shell
+ends the single-quoted object at an apostrophe, so write one as `\u0027` inside it.
+The script:
 
 - stamps the time as `ts`, so the object must not hold one;
 - appends the line to the current month's file, `ledger/<ledger>/<yyyy-mm>.jsonl`, and
