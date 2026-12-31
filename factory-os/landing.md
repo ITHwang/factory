@@ -1,6 +1,6 @@
 # Landing a change
 
-> Last updated: 2026-12-24
+> Last updated: 2026-12-31
 
 ## TL;DR
 
@@ -104,7 +104,9 @@ is working with the agent.
       cannot delete a branch a worktree still uses, and when that local delete
       fails, the command leaves the GitHub branch too.
 
-   Then follow [post-merge cleanup](#post-merge-cleanup).
+   Then follow [post-merge cleanup](#post-merge-cleanup), including automatic,
+   origin-only stale remote-tracking branch pruning covered by the same
+   Merge Gate approval.
 
    **After step 2, can the branch still be pushed?** Yes. The branch lives in the
    repository, not in the worktree folder: `git push origin <branch>` still works
@@ -139,28 +141,40 @@ After the owner-approved squash merge, finish cleanup. **This list is
 git-only by design** — the WO's record was closed during implementation
 ([§ WO mechanics](execution.md#wo-mechanics)), so nothing here touches documents:
 
-1. **Sync local main**: confirm the PR is merged, check that the working tree
-   and index are clean, fetch the base branch explicitly without pruning, and
-   check that the fetched tip contains the merge commit. Fast-forward to that
-   commit SHA with `git merge --ff-only --no-overwrite-ignore <fetched-tip>`. Tracked removals
-   in the approved history do not block sync. Verify that local HEAD equals
-   the fetched remote tip. If the checkout is dirty, the tips cannot be
-   fast-forwarded, or sync fails, stop and report to the owner; never force it.
-2. **List** the stale remote-tracking refs and anything the merge step left
-   (a worktree, a local or remote branch). Normally nothing.
-3. **Verify & report** — repository state, in words: that the WO's worktree and
-   branches are gone, or exactly what is left and why, and any expected follow-up
-   merge conflicts.
+1. **Sync local main and prune stale tracking refs**: confirm the PR is merged,
+   check that the working tree and index are clean, then fetch all origin
+   branch heads (including the base) with `--prune` and the explicit mapping
+   `+refs/heads/*:refs/remotes/origin/*`. Ignore configured ref mappings and
+   disable tag fetching/pruning and recursive submodule fetching. This
+   removes only stale local origin remote-tracking branch refs, not local
+   branches, remote branches, tags, other remotes' refs, or files. Check the
+   fetched base tip contains the merge commit; fast-forward with
+   `git merge --ff-only --no-overwrite-ignore <fetched-tip>`, then require
+   local HEAD equals the fetched remote tip. Tracked removals already approved
+   in the merged history do not block sync. If the checkout is dirty, the tips
+   cannot be fast-forwarded, or sync fails, stop and report; never force it.
+2. **Verify cleanup**: confirm the worktree and merged local/remote branch are
+   gone; compare remaining non-symbolic local origin tracking refs with actual
+   origin branch heads. A symbolic default-branch alias is not a branch ref.
+   Success requires no stale origin branch-tracking ref. Stop and report any
+   leftover (including a concurrent change); do not issue another remote
+   branch deletion or delete refs outside the allowed namespace.
+3. **Report** the repository state, including synced base, output preservation,
+   worktree and branch removal, and zero stale origin branch-tracking refs, or
+   exactly what remains and why.
 
-**Owner-only deletion.** In the Factory and every project, the owner
-performs all file and directory deletions, including tracked removals through
-Git and worktree cleanup. When the owner says "merge" for a WO,
-the [merge step](#the-landing-protocol) may delete only two things of that WO:
-its worktree, after its root output directory is saved, and its branch,
-through the approved merge command. The clean fast-forward in step 1 may
-also apply tracked removals already approved in the merged history; it is not
-a new deletion decision. The owner deletes every other branch and
-ref, including anything the merge step leaves behind.
+**Owner-only deletion.** In the Factory and every project, the owner performs
+all file and directory deletions, including tracked removals through Git and
+worktree cleanup. When the owner says "merge" for a WO, the
+[merge step](#the-landing-protocol) may remove its worktree (after preserving
+output) and its specific merged feature branch locally and remotely through
+the approved merge command. The same Merge Gate approval includes pruning
+stale local origin remote-tracking branch refs after confirmed merge, as
+narrowly scoped in step 1; those are cached references to already deleted
+remote heads, not actual branch deletions. The clean fast-forward may apply
+tracked removals already approved in the merged history; it is not a new
+deletion decision. The owner deletes every other branch, ref, or file, including
+anything the merge step leaves behind outside this approved automatic cleanup.
 Agents verify the exact targets and expected effect, then hand the operation
 to the owner. Wait for the deletion before continuing any step that depends
 on it. Moves that preserve the files and leave existing destinations intact

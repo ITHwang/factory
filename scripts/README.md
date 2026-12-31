@@ -1,6 +1,6 @@
 # Shared scripts
 
-> Last updated: 2026-12-26
+> Last updated: 2026-12-31
 
 The Factory keeps one copy of each shared tool here. `FACTORY_ROOT` names the
 absolute path of the trusted Factory checkout; the FM sets it during
@@ -81,11 +81,17 @@ In order, stopping at the first problem:
    branch here and on GitHub. If the merge fails, it says so: the branch and its
    commits are still there, and `git worktree add <path> <branch>` brings the
    folder back.
-5. It confirms the PR is merged, checks that main is clean, explicitly fetches
-   the base branch without pruning, and checks it contains the merge commit.
-   It fast-forwards to the fetched tip with `--ff-only --no-overwrite-ignore`
-   and verifies local HEAD equals that tip. Approved tracked removals are normal. If local changes or a
-   failed sync prevent this, it stops and reports what remains, as
+5. It confirms the PR is merged and main is clean, fetches origin's branch
+   heads with scoped `--prune` (including the base even with a narrow
+   configured fetch refspec), and checks the base contains the merge commit.
+   Prune applies only to the explicit `refs/remotes/origin/*` branch-tracking
+   namespace; configured ref mappings and tag pruning are disabled. It
+   fast-forwards with `--ff-only --no-overwrite-ignore` and verifies local HEAD
+   equals the fetched tip. Approved tracked removals are normal. It then
+   verifies the merged local and remote branch and worktree are gone and no
+   stale origin branch-tracking refs remain. Cleanup is part of Merge Gate
+   approval. If local changes, sync failure, or cleanup leftovers prevent full
+   completion, it stops and reports, as
    [post-merge cleanup](../factory-os/landing.md#post-merge-cleanup) requires.
 
 `--dry-run` does step 1 and lists what step 2 would move; it changes nothing.

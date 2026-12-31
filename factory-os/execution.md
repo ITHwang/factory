@@ -1,6 +1,6 @@
 # Execution — running BRs, FRs, and Work Orders
 
-> Last updated: 2026-12-26
+> Last updated: 2026-12-31
 
 ## TL;DR
 
@@ -366,7 +366,7 @@ the Factory Manager ([the agent tree](factory-manager.md#the-agent-tree)).
 | Mint | Approve the proposal so the work order can be created. |
 | Implementation | Review the result through as many rounds as needed. The owner's final confirmation allows the first review commit. |
 | Push | Approve the push proposal, including the commits and drafted PR text. |
-| Merge | Authorize the squash merge and deletion of that PR's feature branch through the [merge command](landing.md#the-landing-protocol). The owner can authorize push and merge separately or together. |
+| Merge | Authorize the squash merge and deletion of that PR's feature branch, plus scoped stale origin remote-tracking ref pruning, through the [merge command](landing.md#the-landing-protocol). The owner can authorize push and merge separately or together. |
 
 ```text
   Ⓗ mint             owner approves the work order

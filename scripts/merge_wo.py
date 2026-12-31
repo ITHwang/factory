@@ -24,10 +24,12 @@ In order, and it stops at the first problem:
   4. Squash-merges with `gh pr merge <PR> --squash --delete-branch`, which then
      deletes the branch here and on the remote.
   5. Confirms the PR is merged, checks that the main checkout is clean,
-     fetches the base branch without pruning and
-     fast-forwards it without overwriting ignored files. Tracked removals in
-     the approved history are normal; local changes or sync failure stop the
-     sync without forcing it. Reports what is left (normally nothing).
+     fetches origin's branch heads and prunes only stale, local origin
+     remote-tracking branch refs. Fast-forwards the base without overwriting
+     ignored files. Tracked removals in the approved history are normal;
+     local changes or sync failure stop the sync without forcing it.
+     Verifies that the merged worktree and branch are gone and no stale
+     origin remote-tracking branch refs remain. Reports leftovers and stops.
 
 --dry-run does step 1 and lists what step 2 would move, and where; it changes
 nothing.
@@ -83,7 +85,15 @@ def sync_main(base, merge_commit):
     if run(["git", "status", "--porcelain", "--untracked-files=all"]).strip():
         stop("PR merged; main checkout has local changes; sync left to the owner")
     remote_ref = f"refs/remotes/origin/{base}"
-    run(["git", "fetch", "--no-prune", "origin", f"refs/heads/{base}:{remote_ref}"])
+    # Explicit head-only mapping: never prune local branches, tags, other
+    # remotes, or destinations introduced by a custom remote fetch refspec.
+    # Fetch all origin heads (including base even under a narrow refspec),
+    # so pruning covers the entire origin branch-tracking namespace.
+    run([
+        "git", "fetch", "--prune", "--no-prune-tags", "--no-tags",
+        "--no-recurse-submodules", "--refmap=", "origin",
+        "+refs/heads/*:refs/remotes/origin/*",
+    ])
     target = run(["git", "rev-parse", remote_ref]).strip()
     if subprocess.run(["git", "merge-base", "--is-ancestor", merge_commit, target]).returncode != 0:
         stop("PR merged; fetched base does not contain the merge commit; sync left to the owner")
@@ -100,6 +110,30 @@ def sync_main(base, merge_commit):
         stop("PR merged; fast-forward failed; sync left to the owner")
     if run(["git", "rev-parse", "HEAD"]).strip() != target:
         stop("PR merged; local and remote tips differ; sync left to the owner")
+
+
+def remote_branches():
+    """Read the actual branch names currently advertised by origin."""
+    return {
+        ref.removeprefix("refs/heads/")
+        for line in run(["git", "ls-remote", "--heads", "origin"]).splitlines()
+        for _, ref in [line.split("\t", 1)]
+        if ref.startswith("refs/heads/")
+    }
+
+
+def stale_tracking_refs(heads):
+    """Find origin branch-tracking refs with no corresponding remote head."""
+    prefix = "refs/remotes/origin/"
+    stale = []
+    for line in run([
+        "git", "for-each-ref", "--format=%(refname)%09%(symref)", prefix,
+    ]).splitlines():
+        ref, symref = line.split("\t", 1)
+        # origin/HEAD is a symbolic default-branch alias, not a branch ref.
+        if not symref and ref.removeprefix(prefix) not in heads:
+            stale.append(ref)
+    return stale
 
 
 def main():
@@ -181,11 +215,19 @@ def main():
     state = confirmed_merge(a.pr)
     sync_main(base, state["mergeCommit"]["oid"])
     local = run(["git", "branch", "--list", branch]).strip()
-    remote = run(["git", "ls-remote", "--heads", "origin", branch]).strip()
+    heads = remote_branches()
+    remote = branch in heads
+    stale = stale_tracking_refs(heads)
     print(f"PR #{a.pr}: {state['state']}, squash {(state.get('mergeCommit') or {}).get('oid', '')[:8]}")
     print(f"Output saved in {dest_root.relative_to(main_root)}/" if has_output else "No output directory to save")
     print(f"Worktree {wt}: {'still there' if wt.exists() else 'removed'}")
     print(f"Branch {branch}: local {'still there' if local else 'deleted'}, GitHub {'still there' if remote else 'deleted'}")
+    if stale:
+        print("Stale origin remote-tracking refs: " + ", ".join(stale))
+    else:
+        print("Stale origin remote-tracking refs: none")
+    if wt.exists() or local or remote or stale:
+        stop("PR merged; cleanup incomplete; reported leftovers require owner attention")
     return 0
 
 
