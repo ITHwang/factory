@@ -85,6 +85,55 @@ class FastForwardSyncTests(unittest.TestCase):
         self.assertEqual(git(self.local, "rev-parse", "HEAD"),
                          git(self.publisher, "rev-parse", "HEAD"))
 
+    def test_prunes_all_stale_origin_heads_preserving_live_refs(self):
+        git(self.publisher, "push", "origin", "HEAD:refs/heads/merged")
+        git(self.publisher, "push", "origin", "HEAD:refs/heads/old/nested")
+        git(self.publisher, "push", "origin", "HEAD:refs/heads/active")
+        git(self.local, "fetch", "origin")
+        git(self.local, "branch", "keep-local")
+        git(self.local, "tag", "keep-local-tag")
+        git(self.local, "update-ref", "refs/remotes/other/keep", "HEAD")
+        # Remote deletions are restricted to these disposable fixtures.
+        git(self.publisher, "push", "origin", "--delete", "merged", "old/nested")
+        self.publish_removal()
+        self.sync()
+        refs = set(git(self.local, "for-each-ref", "--format=%(refname)").splitlines())
+        self.assertTrue({"refs/heads/main", "refs/heads/keep-local",
+                         "refs/tags/keep-local-tag", "refs/remotes/other/keep",
+                         "refs/remotes/origin/active", "refs/remotes/origin/HEAD"} <= refs)
+        self.assertNotIn("refs/remotes/origin/merged", refs)
+        self.assertNotIn("refs/remotes/origin/old/nested", refs)
+        with in_repo(self.local):
+            self.assertEqual(merge_wo.stale_tracking_refs(merge_wo.remote_branches()), [])
+
+    def test_prune_is_head_only_with_custom_refspec_and_tag_prune_config(self):
+        git(self.publisher, "push", "origin", "HEAD:refs/heads/deleted")
+        git(self.local, "fetch", "origin")
+        git(self.publisher, "push", "origin", "--delete", "deleted")
+        git(self.local, "branch", "keep-local")
+        git(self.local, "tag", "keep-local-tag")
+        git(self.local, "config", "--replace-all", "remote.origin.fetch",
+            "+refs/heads/other:refs/remotes/origin/other")
+        git(self.local, "config", "--add", "remote.origin.fetch",
+            "+refs/tags/*:refs/tags/*")
+        git(self.local, "config", "fetch.pruneTags", "true")
+        git(self.local, "config", "remote.origin.pruneTags", "true")
+        self.publish_removal()
+        self.sync()
+        refs = set(git(self.local, "for-each-ref", "--format=%(refname)").splitlines())
+        self.assertIn("refs/tags/keep-local-tag", refs)
+        self.assertIn("refs/heads/keep-local", refs)
+        self.assertNotIn("refs/remotes/origin/deleted", refs)
+        self.assertEqual(git(self.local, "rev-parse", "HEAD"),
+                         git(self.publisher, "rev-parse", "HEAD"))
+
+    def test_stale_tracking_diagnostic_ignores_symbolic_head_and_other_remotes(self):
+        git(self.local, "update-ref", "refs/remotes/origin/already-gone", "HEAD")
+        git(self.local, "update-ref", "refs/remotes/other/keep", "HEAD")
+        with in_repo(self.local):
+            self.assertEqual(merge_wo.stale_tracking_refs(merge_wo.remote_branches()),
+                             ["refs/remotes/origin/already-gone"])
+
     def test_unconfirmed_merge_stops(self):
         with patch.object(merge_wo, "run", return_value='{"state":"OPEN","mergeCommit":null}'):
             with self.assertRaises(SystemExit) as error:
@@ -98,6 +147,14 @@ class FastForwardSyncTests(unittest.TestCase):
         self.assert_stopped()
         self.assertEqual((self.local / "old.txt").read_text(), "local changes\n")
         self.assertEqual(git(self.local, "rev-parse", "HEAD"), before)
+
+    def test_dirty_checkout_does_not_prune(self):
+        git(self.local, "update-ref", "refs/remotes/origin/already-gone", "HEAD")
+        self.publish_removal()
+        (self.local / "old.txt").write_text("local changes\n")
+        self.assert_stopped()
+        self.assertEqual(git(self.local, "rev-parse", "refs/remotes/origin/already-gone"),
+                         git(self.local, "rev-parse", "HEAD"))
 
     def test_divergence_stops(self):
         (self.local / "local.txt").write_text("local\n")
